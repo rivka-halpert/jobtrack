@@ -1,0 +1,88 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { fail, ok, validationFail, type ActionResult } from "@/lib/actions";
+import { forgotSchema, loginSchema, newPasswordSchema } from "@/lib/validation/auth";
+import { formToObject } from "@/lib/validation/common";
+import { LIMITS, rateLimit } from "@/lib/rate-limit";
+import { clientIp } from "@/lib/request";
+import { safeNextPath } from "@/lib/redirect";
+import { getServerEnv, isEmailAllowed, parseAllowedEmails } from "@/lib/env";
+import { audit } from "@/lib/audit";
+import { logger } from "@/lib/logger";
+
+export async function loginAction(_prev: unknown, formData: FormData): Promise<ActionResult> {
+  const parsed = loginSchema.safeParse(formToObject(formData));
+  if (!parsed.success) return validationFail(parsed.error);
+  const { email, password, next } = parsed.data;
+
+  const ip = await clientIp();
+  const byIp = rateLimit(`login:ip:${ip}`, LIMITS.login.limit * 2, LIMITS.login.windowMs);
+  const byEmail = rateLimit(`login:email:${email}`, LIMITS.login.limit, LIMITS.login.windowMs);
+  if (!byIp.allowed || !byEmail.allowed) return fail("rate_limited");
+
+  const allowList = parseAllowedEmails(getServerEnv().ALLOWED_EMAILS);
+  // Same generic error whether the email is not allowed, unknown, or the password is wrong.
+  if (!isEmailAllowed(email, allowList)) return fail("invalid_credentials");
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error || !data.user) {
+    if (error && error.status !== 400) logger.warn("auth.login_failed", { status: error.status });
+    return fail("invalid_credentials");
+  }
+
+  await audit(supabase, data.user.id, "auth.login");
+  redirect(safeNextPath(next));
+}
+
+export async function requestPasswordResetAction(
+  _prev: unknown,
+  formData: FormData,
+): Promise<ActionResult> {
+  const parsed = forgotSchema.safeParse(formToObject(formData));
+  if (!parsed.success) return validationFail(parsed.error);
+  const { email } = parsed.data;
+
+  const ip = await clientIp();
+  const byIp = rateLimit(`recovery:ip:${ip}`, LIMITS.recovery.limit * 2, LIMITS.recovery.windowMs);
+  const byEmail = rateLimit(`recovery:email:${email}`, LIMITS.recovery.limit, LIMITS.recovery.windowMs);
+  if (!byIp.allowed || !byEmail.allowed) return fail("rate_limited");
+
+  const { APP_URL, ALLOWED_EMAILS } = getServerEnv();
+  if (isEmailAllowed(email, parseAllowedEmails(ALLOWED_EMAILS))) {
+    const supabase = await createClient();
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${APP_URL}/auth/callback?next=/reset-password`,
+    });
+    // Never reveal whether the address exists.
+    if (error) logger.warn("auth.recovery_failed", { status: error.status });
+  }
+  return ok();
+}
+
+export async function updatePasswordAction(_prev: unknown, formData: FormData): Promise<ActionResult> {
+  const parsed = newPasswordSchema.safeParse(formToObject(formData));
+  if (!parsed.success) return validationFail(parsed.error);
+
+  const supabase = await createClient();
+  const { data: userData } = await supabase.auth.getUser();
+  if (!userData.user) return fail("link_invalid");
+
+  const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
+  if (error) {
+    logger.warn("auth.update_password_failed", { status: error.status, code: error.code });
+    return fail(error.code === "weak_password" ? "weak_password" : "unknown");
+  }
+  await audit(supabase, userData.user.id, "auth.password_updated");
+  return ok();
+}
+
+export async function logoutAction() {
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getUser();
+  if (data.user) await audit(supabase, data.user.id, "auth.logout");
+  await supabase.auth.signOut();
+  redirect("/login");
+}

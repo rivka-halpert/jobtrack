@@ -1,36 +1,89 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# JobTrack
 
-## Getting Started
+מערכת פרטית לניהול חיפוש עבודה: משרות, מועמדויות, קורות חיים, חברות ואנשי קשר, ראיונות, תזכורות מעקב וניתוח ביצועים. הממשק בעברית (RTL) ובאנגלית (LTR).
 
-First, run the development server:
+> המערכת מיועדת למשתמש יחיד. היא לעולם אינה שולחת מועמדויות או הודעות לגורמים חיצוניים בעצמה. כל טיוטה שנוצרת ב-AI מוצגת לעריכה ולאישור שלך.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## טכנולוגיות
+
+Next.js 16 · React 19 · TypeScript · Tailwind CSS v4 · shadcn/ui · Supabase (PostgreSQL, Auth, Storage) · Anthropic Claude (דרך שכבת הפשטה) · Resend · Vitest · Testing Library · Playwright
+
+## דרישות מקדימות
+
+- Node.js 20.9 ומעלה (הותקן Node 26 LTS)
+- Docker Desktop (בשביל Supabase מקומי)
+
+## הפעלה מקומית
+
+```powershell
+npm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+```powershell
+npm run db:start
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+הפקודה מדפיסה את כתובת ה-API ואת המפתחות. העתיקו את `.env.example` לקובץ `.env.local` ומלאו בו את `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` ו-`SUPABASE_SERVICE_ROLE_KEY`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+יצירת המשתמש שלך (ההרשמה הפתוחה חסומה):
 
-## Learn More
+```powershell
+npm run user:create -- your@email.com "סיסמה-חזקה-123"
+```
 
-To learn more about Next.js, take a look at the following resources:
+הפעלת שרת הפיתוח:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```powershell
+npm run dev
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+ואז לפתוח את http://localhost:3000.
 
-## Deploy on Vercel
+## פקודות
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+| פקודה | תיאור |
+| --- | --- |
+| `npm run dev` | שרת פיתוח |
+| `npm run build` / `npm start` | בנייה והרצה בסביבת ייצור |
+| `npm run check` | typecheck + lint + בדיקות יחידה |
+| `npm test` | בדיקות יחידה (Vitest) |
+| `npm run test:e2e` | בדיקות קצה-לקצה (Playwright) — מחייב Supabase מקומי ו-`npm run e2e:setup` |
+| `npm run db:start` / `db:stop` | הפעלה/עצירה של Supabase מקומי |
+| `npm run db:reset` | הרצה מחדש של כל המיגרציות (מוחק נתונים מקומיים!) |
+| `npm run db:types` | יצירה מחדש של טיפוסי TypeScript מהסכמה |
+| `npm run db:test` | בדיקות RLS ומסד נתונים (pgTAP) |
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## הגדרות חיצוניות
+
+| שירות | משתנים | בלי הגדרה |
+| --- | --- | --- |
+| Supabase | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` | האפליקציה לא תעלה |
+| AI (Anthropic) | `ANTHROPIC_API_KEY`, `AI_MODEL` | חילוץ חכם ו-OCR לא זמינים (מוצגת הודעה ברורה). ההודעות מנוסחות מתבנית קבועה |
+| אימייל (Resend) | `RESEND_API_KEY`, `EMAIL_FROM` | ההתראות מוצגות רק בתוך האפליקציה |
+| Cron | `CRON_SECRET` | אין שליחת תזכורות במייל ברקע |
+
+**אף מפתח לא נשמר בקוד או במסד הנתונים** — רק במשתני סביבה.
+
+## פריסה (Vercel + Supabase)
+
+1. יוצרים פרויקט ב-Supabase, ומריצים `npx supabase link --project-ref <ref>` ואחריו `npx supabase db push`.
+2. ב-Supabase → Authentication:
+   - מבטלים את האפשרות "Allow new users to sign up".
+   - מגדירים Site URL לכתובת הייצור.
+   - מוסיפים את `https://<domain>/auth/callback` ל-Redirect URLs.
+3. יוצרים את המשתמש: `npm run user:create` עם משתני הסביבה של הענן, או דרך לוח הבקרה של Supabase.
+4. ב-Vercel מייבאים את המאגר ומגדירים את כל המשתנים מ-`.env.example` (כולל `CRON_SECRET`). משימת ה-cron מוגדרת ב-`vercel.json`.
+5. בדיקת עשן: התחברות, טעינת לוח הבקרה, יצירה ומחיקה של משרת בדיקה.
+
+### גיבויים
+
+ב-Supabase Pro מתבצעים גיבויים יומיים אוטומטיים. בתוכנית החינמית מומלץ להריץ מדי שבוע `npx supabase db dump -f backup.sql --linked`, ולשמור עותק של דליי ה-Storage.
+
+## תיעוד נוסף
+
+- [ARCHITECTURE.md](ARCHITECTURE.md) — ארכיטקטורה והחלטות
+- [DATABASE.md](DATABASE.md) — סכמת מסד הנתונים
+- [TESTING.md](TESTING.md) — אסטרטגיית בדיקות
+- [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) — תוכנית ומצב הפיתוח
+- [CHANGELOG.md](CHANGELOG.md) — יומן שינויים
+- [docs/CLAUDE_CAPABILITIES.md](docs/CLAUDE_CAPABILITIES.md) — סוכנים וסקילים של Claude Code
