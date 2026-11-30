@@ -77,12 +77,26 @@ export function JobForm({ initial, companies, contacts, cvs, banner }: JobFormPr
     initial?.company_id ?? (initial?.new_company_name || companies.length === 0 ? NEW : "");
   const [companyChoice, setCompanyChoice] = useState<string>(initialCompany);
 
+  // Fallback timer for the post-save navigation; cleared when the form unmounts (navigation succeeded).
+  const redirectTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => {
+    if (redirectTimer.current) clearTimeout(redirectTimer.current);
+  }, []);
+
   useEffect(() => {
     if (!state || handled.current === state) return;
     handled.current = state;
     if (state.ok) {
       toast.success(editing ? t.common.savedToast : t.common.createdToast);
-      router.push(`/jobs/${state.data.id}`);
+      const target = `/jobs/${state.data.id}`;
+      router.push(target);
+      // Client-side navigation fetches the next page in the background; on some networks
+      // (e.g. content filters) that request can stall indefinitely. Fall back to a full load.
+      redirectTimer.current = setTimeout(() => {
+        // Intentional hard-navigation fallback (router.push above is the primary path).
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+        if (window.location.pathname !== target) window.location.assign(target);
+      }, 4000);
     }
   }, [state, editing, router, t]);
 
@@ -106,6 +120,7 @@ export function JobForm({ initial, companies, contacts, cvs, banner }: JobFormPr
       {initial?.id ? <input type="hidden" name="id" value={initial.id} /> : null}
       <input ref={ignoreRef} type="hidden" name="ignore_duplicates" defaultValue="false" />
       <FormAlert message={formError ?? (errors ? t.common.errorValidation : null)} />
+      {state?.ok ? <FormAlert variant="success" message={t.jobs.savedRedirecting} /> : null}
 
       {duplicates ? (
         <div role="alert" className="grid gap-2 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-100">

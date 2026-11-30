@@ -297,6 +297,7 @@ const he = {
       company_asc: "חברה (א–ת)",
     },
     count: "{count} משרות",
+    savedRedirecting: "המשרה נשמרה. עוברים לדף המשרה…",
     duplicateTitle: "ייתכן שהמשרה כבר קיימת",
     duplicateBody: "נמצאו משרות דומות:",
     duplicateSaveAnyway: "שמירה בכל זאת",

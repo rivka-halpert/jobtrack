@@ -297,6 +297,7 @@ const en: Dictionary = {
       company_asc: "Company (A–Z)",
     },
     count: "{count} jobs",
+    savedRedirecting: "Job saved. Opening its page…",
     duplicateTitle: "This job may already exist",
     duplicateBody: "Similar jobs found:",
     duplicateSaveAnyway: "Save anyway",
