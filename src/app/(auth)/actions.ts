@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { fail, ok, validationFail, type ActionResult } from "@/lib/actions";
-import { forgotSchema, loginSchema, newPasswordSchema } from "@/lib/validation/auth";
+import { forgotSchema, loginSchema, newPasswordSchema, signupSchema } from "@/lib/validation/auth";
 import { formToObject } from "@/lib/validation/common";
 import { LIMITS, rateLimit } from "@/lib/rate-limit";
 import { clientIp } from "@/lib/request";
@@ -29,6 +29,7 @@ export async function loginAction(_prev: unknown, formData: FormData): Promise<A
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signInWithPassword({ email, password });
   if (error || !data.user) {
+    if (error?.code === "email_not_confirmed") return fail("email_not_confirmed");
     // Only a real credentials rejection is reported as such; outages/rate limits get their own message.
     if (error?.status === 429) return fail("rate_limited");
     if (error && (error.status === undefined || error.status >= 500)) {
@@ -40,6 +41,40 @@ export async function loginAction(_prev: unknown, formData: FormData): Promise<A
 
   await audit(supabase, data.user.id, "auth.login");
   redirect(safeNextPath(next));
+}
+
+/**
+ * Public self-service sign-up (only when SIGNUP_ENABLED=true and Supabase allows it).
+ * The account is activated through the email confirmation link. The response never
+ * reveals whether an address is already registered.
+ */
+export async function signupAction(_prev: unknown, formData: FormData): Promise<ActionResult> {
+  const { SIGNUP_ENABLED, APP_URL, ALLOWED_EMAILS } = getServerEnv();
+  if (!SIGNUP_ENABLED) return fail("signup_disabled");
+  const parsed = signupSchema.safeParse(formToObject(formData));
+  if (!parsed.success) return validationFail(parsed.error);
+  const { email, password, full_name } = parsed.data;
+
+  const ip = await clientIp();
+  if (!rateLimit(`signup:ip:${ip}`, LIMITS.signup.limit, LIMITS.signup.windowMs).allowed) return fail("rate_limited");
+  if (!isEmailAllowed(email, parseAllowedEmails(ALLOWED_EMAILS))) return fail("signup_disabled");
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signUp({
+    email,
+    password,
+    options: { emailRedirectTo: `${APP_URL}/auth/callback?next=/`, data: { full_name: full_name || null } },
+  });
+  if (error) {
+    if (error.status === 429) return fail("rate_limited");
+    if (error.code === "signup_disabled") return fail("signup_disabled");
+    if (error.code === "weak_password") return fail("validation", { password: ["passwordWeak"] });
+    if (error.code !== "user_already_exists") {
+      logger.warn("auth.signup_failed", { status: error.status, code: error.code });
+      return fail("unknown");
+    }
+  }
+  return ok();
 }
 
 export async function requestPasswordResetAction(

@@ -195,7 +195,7 @@ export async function generateFollowUpAction(
     };
 
     // AI only when the user ticked "use AI" for this draft (and a key is configured).
-    const ai = await resolveAiChoice(supabase, user.id, readUseAi(formData));
+    const ai = await resolveAiChoice(supabase, user, readUseAi(formData));
     if (!ai) {
       return ok({ ...templateFollowUp(ctx), source: "template", email: contact?.email ?? null });
     }

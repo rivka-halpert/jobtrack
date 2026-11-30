@@ -22,6 +22,7 @@ A private, full-stack job-search tracker: jobs and applications, CV versions, co
 | **Notifications** | In-app + email (Resend), deduplicated by design, with user preferences and a secured cron endpoint |
 | **Dashboard & analytics** | KPIs, response/interview/offer rates, average response time, by source/category, monthly performance, date ranges — all computed from real records |
 | **AI control** | Per-action "Use AI" choice, a saved default, and a model tier (accurate vs. economy). AI never runs in the background |
+| **Accounts** | Single-owner mode or open self-service sign-up with mandatory email confirmation (cross-device `token_hash` links), per-IP rate limits, and AI restricted to approved emails. Every user's data is isolated by Row Level Security |
 
 ## Tech stack
 

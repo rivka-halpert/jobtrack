@@ -12,16 +12,28 @@ import { useI18n } from "@/lib/i18n/client";
 import { translateActionError } from "@/lib/i18n/errors";
 import { loginAction } from "../actions";
 
-export function LoginForm({ next, notAllowed }: { next?: string; notAllowed?: boolean }) {
+export function LoginForm({
+  next,
+  notAllowed,
+  linkInvalid,
+  signupEnabled,
+}: {
+  next?: string;
+  notAllowed?: boolean;
+  linkInvalid?: boolean;
+  signupEnabled?: boolean;
+}) {
   const { t } = useI18n();
   const [state, formAction, isPending] = useActionState(loginAction, null);
   const errors = state && !state.ok ? state.fieldErrors : undefined;
   const message =
     state && !state.ok
-      ? translateActionError(t, state.error, { invalid_credentials: t.auth.invalidCredentials })
+      ? translateActionError(t, state.error, { invalid_credentials: t.auth.invalidCredentials, email_not_confirmed: t.auth.emailNotConfirmed })
       : notAllowed
         ? t.auth.notAllowed
-        : null;
+        : linkInvalid
+          ? t.auth.linkInvalid
+          : null;
 
   return (
     <Card>
@@ -50,6 +62,11 @@ export function LoginForm({ next, notAllowed }: { next?: string; notAllowed?: bo
           >
             {t.auth.forgotLink}
           </Link>
+          {signupEnabled ? (
+            <Link href="/signup" className="justify-self-center text-sm font-medium text-primary hover:underline">
+              {t.auth.signupLink}
+            </Link>
+          ) : null}
         </ActionForm>
       </CardContent>
     </Card>

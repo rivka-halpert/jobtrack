@@ -70,9 +70,10 @@ npm run dev
 
 1. יוצרים פרויקט ב-Supabase, ומריצים `npx supabase link --project-ref <ref>` ואחריו `npx supabase db push`.
 2. ב-Supabase → Authentication:
-   - מבטלים את האפשרות "Allow new users to sign up".
-   - מגדירים Site URL לכתובת הייצור.
-   - מוסיפים את `https://<domain>/auth/callback` ל-Redirect URLs.
+   - **משתמש יחיד:** מבטלים את "Allow new users to sign up".
+   - **הרשמה פתוחה:** משאירים את ההרשמה מופעלת ואת "Confirm email" מופעל, ומגדירים `SIGNUP_ENABLED=true` ו-`AI_ALLOWED_EMAILS=<הכתובת שלך>` ב-Vercel. כדאי גם להגדיר SMTP משלך (למשל דרך Resend) ב-Authentication → SMTP Settings, כי שירות המייל המובנה של Supabase מוגבל למספר קטן של מיילים בשעה.
+   - ב-**Email Templates** מדביקים את התוכן של `supabase/templates/confirmation.html` (Confirm signup) ושל `recovery.html` (Reset password).
+   - מגדירים Site URL לכתובת הייצור, ומוסיפים את `https://<domain>/auth/callback` ואת `https://<domain>/auth/confirm` ל-Redirect URLs.
 3. יוצרים את המשתמש: `npm run user:create` עם משתני הסביבה של הענן, או דרך לוח הבקרה של Supabase.
 4. ב-Vercel מייבאים את המאגר ומגדירים את כל המשתנים מ-`.env.example` (כולל `CRON_SECRET`). משימת ה-cron מוגדרת ב-`vercel.json`.
 5. בדיקת עשן: התחברות, טעינת לוח הבקרה, יצירה ומחיקה של משרת בדיקה.

@@ -28,7 +28,7 @@ export async function extractJobAction(_prev: unknown, formData: FormData): Prom
     if (!rateLimit(`extract:${user.id}`, LIMITS.extract.limit, LIMITS.extract.windowMs).allowed) return fail("rate_limited");
 
     const supabase = await createClient();
-    const ai = await resolveAiChoice(supabase, user.id, readUseAi(formData));
+    const ai = await resolveAiChoice(supabase, user, readUseAi(formData));
     if (ai && !rateLimit(`ai:${user.id}`, LIMITS.ai.limit, LIMITS.ai.windowMs).allowed) return fail("rate_limited");
 
     const mode = formData.get("mode");

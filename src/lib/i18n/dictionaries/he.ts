@@ -130,6 +130,16 @@ const he = {
     backToLogin: "חזרה להתחברות",
     linkInvalid: "הקישור אינו תקף או שפג תוקפו. בקשו קישור חדש.",
     passwordHint: "לפחות 10 תווים, כולל אותיות וספרות",
+    signupTitle: "פתיחת חשבון ב-JobTrack",
+    signupSubtitle: "חשבון פרטי לניהול חיפוש העבודה שלך. רק את/ה רואה את הנתונים שלך.",
+    fullName: "שם מלא",
+    signupSubmit: "הרשמה",
+    signingUp: "נרשם…",
+    signupLink: "אין לך חשבון? להרשמה",
+    haveAccount: "כבר יש לך חשבון? להתחברות",
+    checkEmail: "כמעט סיימנו! שלחנו קישור לאימות לכתובת האימייל שלך. לחצו עליו כדי להפעיל את החשבון.",
+    signupDisabled: "ההרשמה סגורה כרגע.",
+    emailNotConfirmed: "יש לאמת את כתובת האימייל לפני ההתחברות. בדקו את תיבת הדואר.",
   },
   status: {
     saved: "נשמרה",
@@ -619,13 +629,13 @@ const he = {
     aiModel: "רמת המודל",
     aiModelQuality: "מדויק (Claude Opus) — מומלץ לעברית ולצילומי מסך",
     aiModelEconomy: "חסכוני (Claude Haiku) — זול בהרבה, מעט פחות מדויק",
-    aiKeyMissing: "לא הוגדר מפתח AI, ולכן AI לא יופעל. ההגדרות יחולו כשיוגדר מפתח.",
+    aiKeyMissing: "AI אינו זמין בחשבון זה (לא הוגדר מפתח, או שהחשבון אינו מורשה). ההגדרות יחולו כשתהיה גישה.",
   },
   ai: {
     notConfigured: "AI לא מוגדר",
     useAi: "להשתמש ב-AI",
     useAiHint: "בתשלום לפי שימוש",
-    unavailable: "AI לא זמין — לא הוגדר מפתח",
+    unavailable: "AI אינו זמין בחשבון זה",
   },
 } as const;
 

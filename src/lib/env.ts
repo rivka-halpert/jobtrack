@@ -19,6 +19,10 @@ const serverSchema = z.object({
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(1).optional(),
   APP_URL: z.string().url().default("http://localhost:3000"),
   ALLOWED_EMAILS: z.string().optional(),
+  /** Public self-service sign-up (also must be enabled in Supabase Auth). */
+  SIGNUP_ENABLED: z.enum(["true", "false"]).default("false").transform((v) => v === "true"),
+  /** Who may use the paid AI features. Empty = every signed-in user. */
+  AI_ALLOWED_EMAILS: z.string().optional(),
   CRON_SECRET: z.string().min(16).optional(),
   AI_PROVIDER: z.enum(["anthropic", "mock", "none"]).default("anthropic"),
   AI_MODEL: z.string().min(1).default("claude-opus-5-5"),
@@ -37,6 +41,8 @@ export function getServerEnv(): ServerEnv {
     SUPABASE_SERVICE_ROLE_KEY: clean(process.env.SUPABASE_SERVICE_ROLE_KEY),
     APP_URL: clean(process.env.APP_URL),
     ALLOWED_EMAILS: clean(process.env.ALLOWED_EMAILS),
+    SIGNUP_ENABLED: clean(process.env.SIGNUP_ENABLED),
+    AI_ALLOWED_EMAILS: clean(process.env.AI_ALLOWED_EMAILS),
     CRON_SECRET: clean(process.env.CRON_SECRET),
     AI_PROVIDER: clean(process.env.AI_PROVIDER),
     AI_MODEL: clean(process.env.AI_MODEL),

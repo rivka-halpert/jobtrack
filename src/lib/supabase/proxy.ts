@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { isEmailAllowed, parseAllowedEmails } from "@/lib/env";
 
 /** Routes reachable without a session. */
-const PUBLIC_PATHS = ["/login", "/forgot-password", "/auth/callback", "/reset-password", "/api/cron"];
+const PUBLIC_PATHS = ["/login", "/signup", "/forgot-password", "/auth/callback", "/auth/confirm", "/reset-password", "/api/cron"];
 
 export function isPublicPath(pathname: string): boolean {
   return PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
@@ -57,7 +57,7 @@ export async function updateSession(request: NextRequest) {
       loginUrl.search = "?error=not_allowed";
       return redirectWithCookies(loginUrl, response);
     }
-    if (pathname === "/login") {
+    if (pathname === "/login" || pathname === "/signup") {
       const home = request.nextUrl.clone();
       home.pathname = "/";
       home.search = "";

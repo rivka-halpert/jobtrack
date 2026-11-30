@@ -130,6 +130,16 @@ const en: Dictionary = {
     backToLogin: "Back to sign in",
     linkInvalid: "The link is invalid or has expired. Request a new one.",
     passwordHint: "At least 10 characters, including letters and digits",
+    signupTitle: "Create your JobTrack account",
+    signupSubtitle: "A private account for your job search. Only you can see your data.",
+    fullName: "Full name",
+    signupSubmit: "Sign up",
+    signingUp: "Signing up…",
+    signupLink: "No account? Sign up",
+    haveAccount: "Already have an account? Sign in",
+    checkEmail: "Almost done! We sent a confirmation link to your email. Click it to activate your account.",
+    signupDisabled: "Sign-up is currently closed.",
+    emailNotConfirmed: "Please confirm your email address before signing in. Check your inbox.",
   },
   status: {
     saved: "Saved",
@@ -619,13 +629,13 @@ const en: Dictionary = {
     aiModel: "Model tier",
     aiModelQuality: "Accurate (Claude Opus) — recommended for Hebrew and screenshots",
     aiModelEconomy: "Economy (Claude Haiku) — much cheaper, slightly less accurate",
-    aiKeyMissing: "No AI key is configured, so AI will not run. These settings apply once a key is set.",
+    aiKeyMissing: "AI is not available for this account (no key configured, or the account is not approved). These settings apply once access is granted.",
   },
   ai: {
     notConfigured: "AI not configured",
     useAi: "Use AI",
     useAiHint: "Pay-per-use",
-    unavailable: "AI unavailable — no key configured",
+    unavailable: "AI is not available for this account",
   },
 };
 

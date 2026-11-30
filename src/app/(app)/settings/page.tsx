@@ -9,7 +9,7 @@ import { getI18n } from "@/lib/i18n/server";
 import { formatDateTime } from "@/lib/i18n/format";
 import { requireUserOrRedirect } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { isAiConfigured } from "@/lib/ai";
+import { aiAvailableFor } from "@/lib/ai/choice";
 import { isEmailConfigured } from "@/lib/email";
 import { getServerEnv } from "@/lib/env";
 import { modelForTier } from "@/lib/domain/ai-choice";
@@ -56,14 +56,14 @@ export default async function SettingsPage() {
           <LocaleSwitcher />
         </CardContent>
       </Card>
-      <SettingsForm values={{ ...settings.data, full_name: profile.data?.full_name ?? null }} aiConfigured={isAiConfigured()} />
+      <SettingsForm values={{ ...settings.data, full_name: profile.data?.full_name ?? null }} aiConfigured={aiAvailableFor(user.email)} />
       <Card>
         <CardHeader>
           <CardTitle>{s.integrations}</CardTitle>
         </CardHeader>
         <CardContent className="grid gap-2">
           <ul className="grid gap-2">
-            {integration(s.aiStatus, isAiConfigured(), modelForTier(settings.data.ai_model_tier, getServerEnv().AI_MODEL))}
+            {integration(s.aiStatus, aiAvailableFor(user.email), modelForTier(settings.data.ai_model_tier, getServerEnv().AI_MODEL))}
             {integration(s.emailStatus, isEmailConfigured())}
           </ul>
           <p className="text-xs text-muted-foreground">{s.integrationsHint}</p>

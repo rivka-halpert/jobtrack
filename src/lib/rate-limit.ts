@@ -45,6 +45,7 @@ export function _resetRateLimits() {
 export const LIMITS = {
   login: { limit: 5, windowMs: 15 * 60_000 },
   recovery: { limit: 3, windowMs: 15 * 60_000 },
+  signup: { limit: 5, windowMs: 60 * 60_000 },
   ai: { limit: 30, windowMs: 60 * 60_000 },
   extract: { limit: 30, windowMs: 60 * 60_000 },
   upload: { limit: 60, windowMs: 60 * 60_000 },

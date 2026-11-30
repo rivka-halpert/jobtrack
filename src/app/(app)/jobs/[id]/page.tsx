@@ -28,8 +28,7 @@ import { daysSince } from "@/lib/domain/followups";
 import { deleteJobAction } from "../actions";
 import { requireUserOrRedirect } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { isAiConfigured } from "@/lib/ai";
-import { getAiPreferences } from "@/lib/ai/choice";
+import { aiAvailableFor, getAiPreferences } from "@/lib/ai/choice";
 import { cn } from "@/lib/utils";
 
 const TABS = ["overview", "interviews", "cv", "followups", "history"] as const;
@@ -251,7 +250,7 @@ export default async function JobPage({ params, searchParams }: PageProps<"/jobs
           }}
           reminders={reminders}
           tasks={tasks}
-          ai={{ available: isAiConfigured(), defaultOn: aiPrefs.enabled }}
+          ai={{ available: aiAvailableFor(user.email), defaultOn: aiPrefs.enabled }}
         />
       ) : null}
       {tab === "history" ? <StatusHistory history={job.history} /> : null}
