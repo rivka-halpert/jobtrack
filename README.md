@@ -1,89 +1,83 @@
 # JobTrack
 
-מערכת פרטית לניהול חיפוש עבודה: משרות, מועמדויות, קורות חיים, חברות ואנשי קשר, ראיונות, תזכורות מעקב וניתוח ביצועים. הממשק בעברית (RTL) ובאנגלית (LTR).
+**English** | [עברית](README.he.md)
 
-> המערכת מיועדת למשתמש יחיד. היא לעולם אינה שולחת מועמדויות או הודעות לגורמים חיצוניים בעצמה. כל טיוטה שנוצרת ב-AI מוצגת לעריכה ולאישור שלך.
+A private, full-stack job-search tracker: jobs and applications, CV versions, companies and contacts, interviews, automatic follow-up reminders, AI-assisted job extraction, and analytics. Fully bilingual: **Hebrew (right-to-left)** and **English (left-to-right)**.
 
-## טכנולוגיות
+![Next.js](https://img.shields.io/badge/Next.js-16-black) ![React](https://img.shields.io/badge/React-19-61dafb) ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6) ![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20RLS-3ecf8e) ![Tests](https://img.shields.io/badge/tests-unit%20%7C%20DB%20%7C%20E2E-brightgreen)
 
-Next.js 16 · React 19 · TypeScript · Tailwind CSS v4 · shadcn/ui · Supabase (PostgreSQL, Auth, Storage) · Anthropic Claude (דרך שכבת הפשטה) · Resend · Vitest · Testing Library · Playwright
+---
 
-## דרישות מקדימות
+## Features
 
-- Node.js 20.9 ומעלה (הותקן Node 26 LTS)
-- Docker Desktop (בשביל Supabase מקומי)
-
-## הפעלה מקומית
-
-```powershell
-npm install
-```
-
-```powershell
-npm run db:start
-```
-
-הפקודה מדפיסה את כתובת ה-API ואת המפתחות. העתיקו את `.env.example` לקובץ `.env.local` ומלאו בו את `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` ו-`SUPABASE_SERVICE_ROLE_KEY`.
-
-יצירת המשתמש שלך (ההרשמה הפתוחה חסומה):
-
-```powershell
-npm run user:create -- your@email.com "סיסמה-חזקה-123"
-```
-
-הפעלת שרת הפיתוח:
-
-```powershell
-npm run dev
-```
-
-ואז לפתוח את http://localhost:3000.
-
-## פקודות
-
-| פקודה | תיאור |
+| Area | What it does |
 | --- | --- |
-| `npm run dev` | שרת פיתוח |
-| `npm run build` / `npm start` | בנייה והרצה בסביבת ייצור |
-| `npm run check` | typecheck + lint + בדיקות יחידה |
-| `npm test` | בדיקות יחידה (Vitest) |
-| `npm run test:e2e` | בדיקות קצה-לקצה (Playwright) — מחייב Supabase מקומי ו-`npm run e2e:setup` |
-| `npm run db:start` / `db:stop` | הפעלה/עצירה של Supabase מקומי |
-| `npm run db:reset` | הרצה מחדש של כל המיגרציות (מוחק נתונים מקומיים!) |
-| `npm run db:types` | יצירה מחדש של טיפוסי TypeScript מהסכמה |
-| `npm run db:test` | בדיקות RLS ומסד נתונים (pgTAP) |
+| **Jobs** | CRUD with table, card and **kanban** views; search, filters, sorting, pagination; duplicate detection (normalized URLs incl. LinkedIn job IDs, or same title at the same company) |
+| **Add a job 3 ways** | Manual form · **from a URL** (SSRF-safe fetch, schema.org `JobPosting` JSON-LD, login-wall/bot-block detection) · **from a file or screenshot** (PDF, DOCX, PNG/JPG with OCR). Extracted data always lands in an editable form — nothing is saved without confirmation |
+| **Application status** | 15 statuses; every change is recorded with previous/new status, timestamp and an optional note (enforced by a database trigger) |
+| **CV manager** | Hebrew/English versions, tags, default version, preview/download via short-lived signed URLs. Attaching a CV to an application stores an **immutable snapshot** (byte copy + SHA-256), so editing or deleting a version never changes history |
+| **Interviews** | Timeline, questions & answers, preparation documents, feedback and improvement points |
+| **Follow-ups** | Configurable 3/5/7-day reminders, planned automatically on submission and cancelled when the employer responds; tasks and custom reminders |
+| **Message drafts** | Personalized follow-up drafts (AI or template) in Hebrew or English — **copy/approve only; the app never sends messages to third parties** |
+| **Notifications** | In-app + email (Resend), deduplicated by design, with user preferences and a secured cron endpoint |
+| **Dashboard & analytics** | KPIs, response/interview/offer rates, average response time, by source/category, monthly performance, date ranges — all computed from real records |
+| **AI control** | Per-action "Use AI" choice, a saved default, and a model tier (accurate vs. economy). AI never runs in the background |
 
-## הגדרות חיצוניות
+## Tech stack
 
-| שירות | משתנים | בלי הגדרה |
+- **Frontend:** Next.js 16 (App Router, Server Components, Server Actions), React 19, TypeScript (strict), Tailwind CSS v4, shadcn/ui (Base UI) in RTL mode, Recharts
+- **Backend:** Next.js Server Actions & Route Handlers, Zod validation
+- **Data:** Supabase — PostgreSQL with **Row Level Security** on every table, Auth, private Storage buckets
+- **AI:** Anthropic Claude behind a provider abstraction (structured JSON outputs validated with Zod, refusal fallback, cost controls); deterministic mock for tests
+- **Email:** Resend behind an `EmailSender` interface
+- **Testing:** Vitest + React Testing Library, pgTAP (database/RLS), Playwright (desktop + mobile)
+- **CI:** GitHub Actions (typecheck, lint, unit tests, build, database tests)
+
+## Architecture highlights
+
+```
+Browser → proxy.ts (session refresh, optimistic redirect)
+        → Server Components (read)  /  Server Actions (write)
+        → server-only data access layer
+        → Postgres + RLS  ·  Auth  ·  private Storage
+Pure business rules (analytics, follow-up planning, duplicates, notifications) live in src/lib/domain and are unit-tested.
+```
+
+- **Defense in depth:** proxy redirect → `requireUser()` in every action (JWT verified by Supabase) → RLS in the database. Cross-user isolation is verified by pgTAP tests.
+- **Tamper-proof history:** status changes are written by a `SECURITY DEFINER` trigger; users cannot insert or edit history rows.
+- **Secure file handling:** file type detected from magic bytes (not extensions), size limits, randomized storage keys, signed URLs (120 s).
+- **SSRF protection** for URL extraction: DNS resolution to public IPs only, re-checked on every redirect, with timeout and size caps.
+- **Real RTL:** typed dictionaries (a missing English key is a compile error), `<html dir>` set on the server, logical CSS utilities only, bidi isolation for mixed Hebrew/English text.
+- **Rate limiting, audit log, security headers, safe error messages, redacted logging.**
+
+Architecture decisions are documented as ADRs in [ARCHITECTURE.md](ARCHITECTURE.md) (Hebrew).
+
+## Testing
+
+| Layer | Tool | Scope |
 | --- | --- | --- |
-| Supabase | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` | האפליקציה לא תעלה |
-| AI (Anthropic) | `ANTHROPIC_API_KEY`, `AI_MODEL` | חילוץ חכם ו-OCR לא זמינים (מוצגת הודעה ברורה). ההודעות מנוסחות מתבנית קבועה |
-| אימייל (Resend) | `RESEND_API_KEY`, `EMAIL_FROM` | ההתראות מוצגות רק בתוך האפליקציה |
-| Cron | `CRON_SECRET` | אין שליחת תזכורות במייל ברקע |
+| Unit & component | Vitest + Testing Library | Domain logic, validation, file sniffing, SSRF, extraction, AI mock, RTL/LTR rendering |
+| Database | pgTAP | RLS isolation, triggers, immutable snapshots, anonymous access denied |
+| End-to-end | Playwright | Login → company → job → CV upload → snapshot → status change → interview → follow-up → dashboard; language switch; mobile layout without horizontal overflow |
 
-**אף מפתח לא נשמר בקוד או במסד הנתונים** — רק במשתני סביבה.
+## Running locally
 
-## פריסה (Vercel + Supabase)
+Requirements: Node.js 20.9+, Docker Desktop.
 
-1. יוצרים פרויקט ב-Supabase, ומריצים `npx supabase link --project-ref <ref>` ואחריו `npx supabase db push`.
-2. ב-Supabase → Authentication:
-   - מבטלים את האפשרות "Allow new users to sign up".
-   - מגדירים Site URL לכתובת הייצור.
-   - מוסיפים את `https://<domain>/auth/callback` ל-Redirect URLs.
-3. יוצרים את המשתמש: `npm run user:create` עם משתני הסביבה של הענן, או דרך לוח הבקרה של Supabase.
-4. ב-Vercel מייבאים את המאגר ומגדירים את כל המשתנים מ-`.env.example` (כולל `CRON_SECRET`). משימת ה-cron מוגדרת ב-`vercel.json`.
-5. בדיקת עשן: התחברות, טעינת לוח הבקרה, יצירה ומחיקה של משרת בדיקה.
+```bash
+npm install
+npm run db:start          # local Supabase in Docker; prints the keys
+cp .env.example .env.local  # fill in the Supabase URL/keys
+npm run user:create -- you@example.com "a-strong-password1"
+npm run dev               # http://localhost:3000
+```
 
-### גיבויים
+AI (`ANTHROPIC_API_KEY`) and email (`RESEND_API_KEY`) are optional — the app degrades gracefully without them. Full setup and deployment guide (Hebrew): [README.he.md](README.he.md).
 
-ב-Supabase Pro מתבצעים גיבויים יומיים אוטומטיים. בתוכנית החינמית מומלץ להריץ מדי שבוע `npx supabase db dump -f backup.sql --linked`, ולשמור עותק של דליי ה-Storage.
+## Project documentation (Hebrew)
 
-## תיעוד נוסף
+[ARCHITECTURE.md](ARCHITECTURE.md) · [DATABASE.md](DATABASE.md) · [TESTING.md](TESTING.md) · [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) · [CHANGELOG.md](CHANGELOG.md)
 
-- [ARCHITECTURE.md](ARCHITECTURE.md) — ארכיטקטורה והחלטות
-- [DATABASE.md](DATABASE.md) — סכמת מסד הנתונים
-- [TESTING.md](TESTING.md) — אסטרטגיית בדיקות
-- [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) — תוכנית ומצב הפיתוח
-- [CHANGELOG.md](CHANGELOG.md) — יומן שינויים
-- [docs/CLAUDE_CAPABILITIES.md](docs/CLAUDE_CAPABILITIES.md) — סוכנים וסקילים של Claude Code
+## Development process
+
+Built with [Claude Code](https://claude.com/claude-code) as an AI pair programmer, including project-specific agents and skills (see [`.claude/`](.claude) and [docs/CLAUDE_CAPABILITIES.md](docs/CLAUDE_CAPABILITIES.md)).
