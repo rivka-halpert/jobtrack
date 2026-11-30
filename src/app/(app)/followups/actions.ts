@@ -11,7 +11,9 @@ import { formToObject } from "@/lib/validation/common";
 import { localInputToIso, readTzOffset } from "@/lib/datetime";
 import { LIMITS, rateLimit } from "@/lib/rate-limit";
 import { daysSince } from "@/lib/domain/followups";
-import { getAiProvider, isAiConfigured, AiOutputError } from "@/lib/ai";
+import { getAiProvider, AiOutputError } from "@/lib/ai";
+import { resolveAiChoice } from "@/lib/ai/choice";
+import { readUseAi } from "@/lib/domain/ai-choice";
 import { followUpMessageSchema, type FollowUpMessage } from "@/lib/ai/schemas";
 import { FOLLOW_UP_SYSTEM, followUpPrompt, type FollowUpContext } from "@/lib/ai/prompts";
 import { templateFollowUp } from "@/lib/messages/template";
@@ -192,12 +194,14 @@ export async function generateFollowUpAction(
       userName: profile.data?.full_name ?? null,
     };
 
-    if (!isAiConfigured()) {
+    // AI only when the user ticked "use AI" for this draft (and a key is configured).
+    const ai = await resolveAiChoice(supabase, user.id, readUseAi(formData));
+    if (!ai) {
       return ok({ ...templateFollowUp(ctx), source: "template", email: contact?.email ?? null });
     }
     if (!rateLimit(`ai:${user.id}`, LIMITS.ai.limit, LIMITS.ai.windowMs).allowed) return fail("rate_limited");
     try {
-      const msg = await getAiProvider().generateJson({
+      const msg = await getAiProvider(ai.model).generateJson({
         system: FOLLOW_UP_SYSTEM,
         prompt: followUpPrompt(ctx),
         schema: followUpMessageSchema,

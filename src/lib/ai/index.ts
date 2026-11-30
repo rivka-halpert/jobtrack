@@ -17,12 +17,13 @@ export function isAiConfigured(): boolean {
   return env.AI_PROVIDER === "anthropic" && Boolean(env.ANTHROPIC_API_KEY);
 }
 
-export function getAiProvider(): AiProvider {
+/** @param model overrides AI_MODEL (e.g. the user's "economy" tier). */
+export function getAiProvider(model?: string): AiProvider {
   if (override) return override;
   const env = getServerEnv();
   if (env.AI_PROVIDER === "mock") return new MockAiProvider();
   if (env.AI_PROVIDER === "anthropic" && env.ANTHROPIC_API_KEY) {
-    return new AnthropicProvider(env.ANTHROPIC_API_KEY, env.AI_MODEL);
+    return new AnthropicProvider(env.ANTHROPIC_API_KEY, model ?? env.AI_MODEL);
   }
   throw new AiNotConfiguredError();
 }

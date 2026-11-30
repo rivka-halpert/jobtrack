@@ -12,6 +12,7 @@ import { createClient } from "@/lib/supabase/server";
 import { isAiConfigured } from "@/lib/ai";
 import { isEmailConfigured } from "@/lib/email";
 import { getServerEnv } from "@/lib/env";
+import { modelForTier } from "@/lib/domain/ai-choice";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
@@ -55,14 +56,14 @@ export default async function SettingsPage() {
           <LocaleSwitcher />
         </CardContent>
       </Card>
-      <SettingsForm values={{ ...settings.data, full_name: profile.data?.full_name ?? null }} />
+      <SettingsForm values={{ ...settings.data, full_name: profile.data?.full_name ?? null }} aiConfigured={isAiConfigured()} />
       <Card>
         <CardHeader>
           <CardTitle>{s.integrations}</CardTitle>
         </CardHeader>
         <CardContent className="grid gap-2">
           <ul className="grid gap-2">
-            {integration(s.aiStatus, isAiConfigured(), getServerEnv().AI_MODEL)}
+            {integration(s.aiStatus, isAiConfigured(), modelForTier(settings.data.ai_model_tier, getServerEnv().AI_MODEL))}
             {integration(s.emailStatus, isEmailConfigured())}
           </ul>
           <p className="text-xs text-muted-foreground">{s.integrationsHint}</p>

@@ -14,11 +14,13 @@ import type { JobStatus } from "@/lib/domain/status";
 import { ReminderDialog, TaskDialog } from "./dialogs";
 import { ReminderItem, TaskItem, type ReminderView, type TaskView } from "./items";
 import { MessageComposer } from "./message-composer";
+import type { AiAvailability } from "@/components/jobs/import-panel";
 
 export function JobFollowups({
   job,
   reminders,
   tasks,
+  ai,
 }: {
   job: {
     id: string;
@@ -30,6 +32,7 @@ export function JobFollowups({
   };
   reminders: ReminderView[];
   tasks: TaskView[];
+  ai: AiAvailability;
 }) {
   const { t } = useI18n();
   const [pending, start] = useTransition();
@@ -63,7 +66,7 @@ export function JobFollowups({
           </div>
         </CardHeader>
         <CardContent className="grid gap-3">
-          <MessageComposer jobId={job.id} contacts={job.contacts} />
+          <MessageComposer jobId={job.id} contacts={job.contacts} ai={ai} />
           {reminders.length === 0 ? (
             <EmptyState compact title={t.followups.empty} />
           ) : (

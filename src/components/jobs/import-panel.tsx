@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { FormAlert } from "@/components/forms/form-alert";
 import { SubmitButton } from "@/components/forms/submit-button";
+import { UseAiCheckbox } from "@/components/forms/use-ai-checkbox";
 import { useI18n } from "@/lib/i18n/client";
 import { translateActionError } from "@/lib/i18n/errors";
 import { extractJobAction } from "@/app/(app)/jobs/import-actions";
@@ -17,11 +18,24 @@ import type { JobFormValues } from "./job-form";
 export interface ExtractionOutcome {
   mode: "url" | "file";
   fields: JobFormValues;
-  usedAi: boolean;
+  method: "ai" | "page" | "text";
   partial: boolean;
 }
 
-export function ImportPanel({ mode, onExtracted }: { mode: "url" | "file"; onExtracted: (o: ExtractionOutcome) => void }) {
+export interface AiAvailability {
+  available: boolean;
+  defaultOn: boolean;
+}
+
+export function ImportPanel({
+  mode,
+  ai,
+  onExtracted,
+}: {
+  mode: "url" | "file";
+  ai: AiAvailability;
+  onExtracted: (o: ExtractionOutcome) => void;
+}) {
   const { t } = useI18n();
   const [state, action, isPending] = useActionState(extractJobAction, null);
   const [textState, textAction, isTextPending] = useActionState(extractJobAction, null);
@@ -31,7 +45,7 @@ export function ImportPanel({ mode, onExtracted }: { mode: "url" | "file"; onExt
     for (const s of [state, textState]) {
       if (!s || handled.current === s || !s.ok) continue;
       handled.current = s;
-      onExtracted({ mode, fields: { ...s.data.fields, status: "saved" }, usedAi: s.data.usedAi, partial: s.data.partial });
+      onExtracted({ mode, fields: { ...s.data.fields, status: "saved" }, method: s.data.method, partial: s.data.partial });
     }
   }, [state, textState, mode, onExtracted]);
 
@@ -57,6 +71,7 @@ export function ImportPanel({ mode, onExtracted }: { mode: "url" | "file"; onExt
               </p>
             </div>
           )}
+          <UseAiCheckbox available={ai.available} defaultChecked={ai.defaultOn} />
           <FormAlert message={message(state)} />
           <SubmitButton pendingLabel={t.importJob.extracting} className="justify-self-start">
             <SparklesIcon aria-hidden />
@@ -70,6 +85,7 @@ export function ImportPanel({ mode, onExtracted }: { mode: "url" | "file"; onExt
             <ActionForm action={textAction} pending={isTextPending} className="mt-3 grid gap-3">
               <input type="hidden" name="mode" value="text" />
               <Textarea name="text" rows={8} required dir="auto" aria-label={t.importJob.pasteText} placeholder={t.importJob.pasteTextPlaceholder} />
+              <UseAiCheckbox available={ai.available} defaultChecked={ai.defaultOn} />
               <FormAlert message={message(textState)} />
               <SubmitButton variant="outline" pendingLabel={t.importJob.extracting} className="justify-self-start">
                 <SparklesIcon aria-hidden />

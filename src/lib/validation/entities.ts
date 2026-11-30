@@ -192,4 +192,6 @@ export const settingsSchema = z.object({
   notify_overdue_tasks: checkbox,
   notify_custom: checkbox,
   interview_reminder_hours: z.coerce.number().int().min(1, "invalidNumber").max(168, "invalidNumber"),
+  ai_enabled: checkbox,
+  ai_model_tier: z.enum(["quality", "economy"]),
 });

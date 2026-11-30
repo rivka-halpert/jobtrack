@@ -12,6 +12,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { NativeSelect } from "@/components/ui/native-select";
 import { FormAlert } from "@/components/forms/form-alert";
 import { SubmitButton } from "@/components/forms/submit-button";
+import { UseAiCheckbox } from "@/components/forms/use-ai-checkbox";
+import type { AiAvailability } from "@/components/jobs/import-panel";
 import { useI18n } from "@/lib/i18n/client";
 import { translateActionError } from "@/lib/i18n/errors";
 import { generateFollowUpAction } from "@/app/(app)/followups/actions";
@@ -24,9 +26,11 @@ import { cn } from "@/lib/utils";
 export function MessageComposer({
   jobId,
   contacts,
+  ai,
   onApproved,
 }: {
   jobId: string;
+  ai: AiAvailability;
   contacts: { id: string; full_name: string; email: string | null }[];
   onApproved?: () => void;
 }) {
@@ -111,6 +115,9 @@ export function MessageComposer({
                 </option>
               ))}
             </NativeSelect>
+          </div>
+          <div className="sm:col-span-2">
+            <UseAiCheckbox available={ai.available} defaultChecked={ai.defaultOn} />
           </div>
           <FormAlert className="sm:col-span-2" message={state && !state.ok ? translateActionError(t, state.error) : null} />
           <SubmitButton variant="secondary" pendingLabel={m.generating} className="sm:col-span-2 sm:justify-self-start">

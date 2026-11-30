@@ -172,3 +172,32 @@ test("language switch: Hebrew RTL ↔ English LTR", async ({ page }) => {
   await page.getByRole("button", { name: "Language: עברית" }).first().click();
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
 });
+
+test("AI is a per-action choice with a saved default", async ({ page }) => {
+  // Settings: default + model tier
+  await page.goto("/settings");
+  await expect(page.getByText(he.settings.aiSection)).toBeVisible();
+  const toggle = page.getByLabel(he.settings.aiEnabled);
+  await toggle.uncheck();
+  await page.getByLabel(he.settings.aiModelEconomy).check();
+  await page.getByRole("button", { name: he.common.save }).click();
+  await expect(page.getByText(he.common.savedToast)).toBeVisible();
+  await expect(page.getByText("claude-haiku-5-5")).toBeVisible();
+
+  // The import form now starts with "use AI" unticked; extraction from text works without AI.
+  await page.goto("/jobs/new");
+  await page.getByRole("tab", { name: he.importJob.methodUrl }).click();
+  await page.getByText(he.importJob.pasteText).click();
+  const textForm = page.locator("form").filter({ has: page.getByLabel(he.importJob.pasteText) });
+  await expect(textForm.getByLabel(he.ai.useAi)).not.toBeChecked();
+  await textForm.getByLabel(he.importJob.pasteText).fill("QA Engineer\nInitech\nTesting payment flows end to end.");
+  await textForm.getByRole("button", { name: he.importJob.extractFromText }).click();
+  await expect(page.getByText(he.importJob.textUsed)).toBeVisible();
+
+  // Restore defaults for other runs.
+  await page.goto("/settings");
+  await page.getByLabel(he.settings.aiEnabled).check();
+  await page.getByLabel(he.settings.aiModelQuality).check();
+  await page.getByRole("button", { name: he.common.save }).click();
+  await expect(page.getByText(he.common.savedToast)).toBeVisible();
+});

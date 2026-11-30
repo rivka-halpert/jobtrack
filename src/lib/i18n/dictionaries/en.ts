@@ -341,7 +341,8 @@ const en: Dictionary = {
     reviewTitle: "Review and confirm",
     reviewBody: "These details were extracted automatically and may contain mistakes. Review and edit before saving.",
     aiUsed: "Extracted with AI",
-    structuredUsed: "Extracted from posting metadata",
+    structuredUsed: "Extracted from posting metadata (no AI)",
+    textUsed: "The posting text was copied into the description (no AI) — please complete the other fields.",
     partial: "Only partial details were extracted — please complete them.",
     errors: {
       blocked: "The site blocks automated access. Copy the posting text or upload a screenshot instead.",
@@ -517,7 +518,7 @@ const en: Dictionary = {
     approve: "Approve & copy",
     approvedToast: "Message approved and copied. Send it yourself through your preferred channel.",
     openMail: "Open in mail app",
-    template: "Generated from a template (AI not configured)",
+    template: "Generated from a template (no AI)",
     aiGenerated: "Written with AI — review before sending",
     markLogged: "Mark follow-up as done",
   },
@@ -612,9 +613,19 @@ const en: Dictionary = {
     changePassword: "Change password",
     auditLog: "Recent activity log",
     auditEmpty: "No recorded activity",
+    aiSection: "Artificial intelligence (AI)",
+    aiEnabled: "Tick \"Use AI\" by default",
+    aiEnabledHint: "AI runs only when you click \"Extract details\" or \"Generate draft\" — never in the background. You can choose again for every action.",
+    aiModel: "Model tier",
+    aiModelQuality: "Accurate (Claude Opus) — recommended for Hebrew and screenshots",
+    aiModelEconomy: "Economy (Claude Haiku) — much cheaper, slightly less accurate",
+    aiKeyMissing: "No AI key is configured, so AI will not run. These settings apply once a key is set.",
   },
   ai: {
     notConfigured: "AI not configured",
+    useAi: "Use AI",
+    useAiHint: "Pay-per-use",
+    unavailable: "AI unavailable — no key configured",
   },
 };
 

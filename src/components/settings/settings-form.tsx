@@ -23,6 +23,8 @@ export interface SettingsValues {
   notify_overdue_tasks: boolean;
   notify_custom: boolean;
   interview_reminder_hours: number;
+  ai_enabled: boolean;
+  ai_model_tier: string;
 }
 
 function Toggle({ name, label, defaultChecked }: { name: string; label: string; defaultChecked: boolean }) {
@@ -34,7 +36,7 @@ function Toggle({ name, label, defaultChecked }: { name: string; label: string; 
   );
 }
 
-export function SettingsForm({ values }: { values: SettingsValues }) {
+export function SettingsForm({ values, aiConfigured }: { values: SettingsValues; aiConfigured: boolean }) {
   const { t } = useI18n();
   const s = t.settings;
   const [state, action, isPending] = useActionState(saveSettingsAction, null);
@@ -86,6 +88,25 @@ export function SettingsForm({ values }: { values: SettingsValues }) {
           <Field label={s.interviewHours} name="interview_reminder_hours" errors={errors} className="mt-2 sm:max-w-xs">
             {(p) => <Input {...p} type="number" min={1} max={168} defaultValue={values.interview_reminder_hours} dir="ltr" />}
           </Field>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader>
+          <CardTitle>{s.aiSection}</CardTitle>
+        </CardHeader>
+        <CardContent className="grid gap-3">
+          {!aiConfigured ? <FormAlert variant="error" message={s.aiKeyMissing} /> : null}
+          <Toggle name="ai_enabled" label={s.aiEnabled} defaultChecked={values.ai_enabled} />
+          <p className="text-xs text-muted-foreground">{s.aiEnabledHint}</p>
+          <fieldset className="grid gap-2">
+            <legend className="mb-1 text-sm font-medium">{s.aiModel}</legend>
+            {(["quality", "economy"] as const).map((tier) => (
+              <label key={tier} className="flex min-h-10 cursor-pointer items-center gap-3 rounded-lg border px-3 text-sm">
+                <input type="radio" name="ai_model_tier" value={tier} defaultChecked={values.ai_model_tier === tier} className="size-4 accent-primary" />
+                <span>{tier === "quality" ? s.aiModelQuality : s.aiModelEconomy}</span>
+              </label>
+            ))}
+          </fieldset>
         </CardContent>
       </Card>
       <div className="flex justify-end">

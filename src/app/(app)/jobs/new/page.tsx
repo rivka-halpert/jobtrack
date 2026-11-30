@@ -5,6 +5,10 @@ import { getI18n } from "@/lib/i18n/server";
 import { listCompanyOptions } from "@/lib/data/companies";
 import { listContactOptions } from "@/lib/data/contacts";
 import { listCvOptions } from "@/lib/data/cvs";
+import { requireUserOrRedirect } from "@/lib/auth";
+import { createClient } from "@/lib/supabase/server";
+import { isAiConfigured } from "@/lib/ai";
+import { getAiPreferences } from "@/lib/ai/choice";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
@@ -12,8 +16,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function NewJobPage({ searchParams }: PageProps<"/jobs/new">) {
+  const user = await requireUserOrRedirect();
   const { t } = await getI18n();
   const sp = await searchParams;
+  const aiPrefs = await getAiPreferences(await createClient(), user.id);
   const companyId = typeof sp.company === "string" ? sp.company : undefined;
   const [companies, contacts, cvs] = await Promise.all([listCompanyOptions(), listContactOptions(), listCvOptions()]);
 
@@ -25,6 +31,7 @@ export default async function NewJobPage({ searchParams }: PageProps<"/jobs/new"
         contacts={contacts}
         cvs={cvs}
         defaultCompanyId={companies.some((c) => c.id === companyId) ? companyId : undefined}
+        ai={{ available: isAiConfigured(), defaultOn: aiPrefs.enabled }}
       />
     </div>
   );

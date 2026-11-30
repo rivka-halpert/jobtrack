@@ -26,6 +26,10 @@ import { listInterviewsForJob } from "@/lib/data/interviews";
 import { listJobReminders, listJobTasks } from "@/lib/data/reminders";
 import { daysSince } from "@/lib/domain/followups";
 import { deleteJobAction } from "../actions";
+import { requireUserOrRedirect } from "@/lib/auth";
+import { createClient } from "@/lib/supabase/server";
+import { isAiConfigured } from "@/lib/ai";
+import { getAiPreferences } from "@/lib/ai/choice";
 import { cn } from "@/lib/utils";
 
 const TABS = ["overview", "interviews", "cv", "followups", "history"] as const;
@@ -46,6 +50,8 @@ export default async function JobPage({ params, searchParams }: PageProps<"/jobs
 
   const job = await getJob(id);
   if (!job) notFound();
+  const user = await requireUserOrRedirect();
+  const aiPrefs = tab === "followups" ? await getAiPreferences(await createClient(), user.id) : { enabled: true, tier: "quality" };
   const f = t.jobs.fields;
 
   const [companies, contacts, cvs, interviews, reminders, tasks] = await Promise.all([
@@ -245,6 +251,7 @@ export default async function JobPage({ params, searchParams }: PageProps<"/jobs
           }}
           reminders={reminders}
           tasks={tasks}
+          ai={{ available: isAiConfigured(), defaultOn: aiPrefs.enabled }}
         />
       ) : null}
       {tab === "history" ? <StatusHistory history={job.history} /> : null}

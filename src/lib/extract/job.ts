@@ -1,5 +1,5 @@
 import "server-only";
-import { getAiProvider, isAiConfigured, AiNotConfiguredError, AiOutputError, type AiAttachment } from "@/lib/ai";
+import { getAiProvider, AiNotConfiguredError, AiOutputError, type AiAttachment } from "@/lib/ai";
 import { extractedJobSchema, type ExtractedJob } from "@/lib/ai/schemas";
 import { JOB_EXTRACTION_SYSTEM, jobExtractionPrompt } from "@/lib/ai/prompts";
 import type { FileKind } from "@/lib/files/validate";
@@ -27,7 +27,7 @@ export interface ExtractedFields {
 }
 
 export type ExtractResult =
-  | { ok: true; fields: ExtractedFields; usedAi: boolean; partial: boolean }
+  | { ok: true; fields: ExtractedFields; method: ExtractMethod; partial: boolean }
   | { ok: false; reason: ExtractFailure };
 
 export function guessSource(url: string | null): string | null {
@@ -78,8 +78,14 @@ export function isPartial(f: ExtractedFields): boolean {
   return !f.title || !f.new_company_name || !f.description;
 }
 
-async function runAi(text: string | null, attachments: AiAttachment[] = [], url: string | null = null): Promise<ExtractedJob> {
-  return getAiProvider().generateJson({
+/** How the pre-fill values were obtained (shown to the user). */
+export type ExtractMethod = "ai" | "page" | "text";
+
+/** What the user chose for this action: an AI model, or no AI at all. */
+export type AiOption = { model: string } | null;
+
+async function runAi(ai: { model: string }, text: string | null, attachments: AiAttachment[] = [], url: string | null = null): Promise<ExtractedJob> {
+  return getAiProvider(ai.model).generateJson({
     system: JOB_EXTRACTION_SYSTEM,
     prompt: jobExtractionPrompt(text, { url }),
     attachments,
@@ -95,20 +101,30 @@ function aiFailure(err: unknown): ExtractResult {
   throw err;
 }
 
-export async function extractFromText(text: string, url: string | null = null): Promise<ExtractResult> {
+/** Without AI, raw text still helps: it becomes the job description for manual editing. */
+function textOnly(text: string, url: string | null, title: string | null = null, company: string | null = null): ExtractResult {
+  return {
+    ok: true,
+    fields: { ...mergeFields(null, null, url), title, new_company_name: company, description: text.slice(0, 20000) || null },
+    method: "text",
+    partial: true,
+  };
+}
+
+export async function extractFromText(text: string, url: string | null, ai: AiOption): Promise<ExtractResult> {
   const clean = text.trim();
   if (clean.length < 20) return { ok: false, reason: "empty" };
-  if (!isAiConfigured()) return { ok: false, reason: "ai_not_configured" };
+  if (!ai) return textOnly(clean, url);
   try {
-    const ai = await runAi(clean, [], url);
-    const fields = mergeFields(null, ai, url);
-    return { ok: true, fields, usedAi: true, partial: isPartial(fields) };
+    const out = await runAi(ai, clean, [], url);
+    const fields = mergeFields(null, out, url);
+    return { ok: true, fields, method: "ai", partial: isPartial(fields) };
   } catch (err) {
     return aiFailure(err);
   }
 }
 
-export async function extractFromUrl(rawUrl: string): Promise<ExtractResult> {
+export async function extractFromUrl(rawUrl: string, ai: AiOption): Promise<ExtractResult> {
   const page = await fetchPublicPage(rawUrl);
   if (!page.ok) return page;
   const blocked = detectBlockedPage(page.html);
@@ -118,14 +134,14 @@ export async function extractFromUrl(rawUrl: string): Promise<ExtractResult> {
   const readable = readablePage(page.html);
   const url = rawUrl;
 
-  if (isAiConfigured() && readable.text.length >= 40) {
+  if (ai && readable.text.length >= 40) {
     try {
       const contextText = structured
         ? `${readable.text}\n\n[Structured data found on the page]\n${JSON.stringify(structured)}`
         : readable.text;
-      const ai = await runAi(contextText, [], url);
-      const fields = mergeFields(structured, ai, url);
-      return { ok: true, fields, usedAi: true, partial: isPartial(fields) };
+      const out = await runAi(ai, contextText, [], url);
+      const fields = mergeFields(structured, out, url);
+      return { ok: true, fields, method: "ai", partial: isPartial(fields) };
     } catch (err) {
       if (!structured) return aiFailure(err);
       // AI failed but the page had structured data: still useful.
@@ -134,30 +150,21 @@ export async function extractFromUrl(rawUrl: string): Promise<ExtractResult> {
 
   if (structured) {
     const fields = mergeFields(structured, null, url);
-    return { ok: true, fields, usedAi: false, partial: true };
+    return { ok: true, fields, method: "page", partial: isPartial(fields) };
   }
-  if (!isAiConfigured()) {
-    // No AI and no structured data: give the user the page title at least.
-    if (!readable.title) return { ok: false, reason: "ai_not_configured" };
-    return {
-      ok: true,
-      fields: { ...mergeFields(null, null, url), title: readable.title, new_company_name: readable.siteName, description: readable.text.slice(0, 20000) || null },
-      usedAi: false,
-      partial: true,
-    };
-  }
-  return { ok: false, reason: "empty" };
+  if (readable.text.length < 40 && !readable.title) return { ok: false, reason: "empty" };
+  return textOnly(readable.text, url, readable.title, readable.siteName);
 }
 
-export async function extractFromFile(kind: FileKind, bytes: Uint8Array): Promise<ExtractResult> {
+export async function extractFromFile(kind: FileKind, bytes: Uint8Array, ai: AiOption): Promise<ExtractResult> {
   if (kind === "png" || kind === "jpeg") {
-    if (!isAiConfigured()) return { ok: false, reason: "ocr_requires_ai" };
+    if (!ai) return { ok: false, reason: "ocr_requires_ai" };
     try {
-      const ai = await runAi(null, [
+      const out = await runAi(ai, null, [
         { kind: "image", mediaType: kind === "png" ? "image/png" : "image/jpeg", base64: Buffer.from(bytes).toString("base64") },
       ]);
-      const fields = mergeFields(null, ai, null);
-      return { ok: true, fields, usedAi: true, partial: isPartial(fields) };
+      const fields = mergeFields(null, out, null);
+      return { ok: true, fields, method: "ai", partial: isPartial(fields) };
     } catch (err) {
       return aiFailure(err);
     }
@@ -168,15 +175,15 @@ export async function extractFromFile(kind: FileKind, bytes: Uint8Array): Promis
   else if (kind === "docx") text = await docxToText(bytes).catch(() => "");
   else if (kind === "txt") text = new TextDecoder().decode(bytes);
 
-  if (text.trim().length >= 20) return extractFromText(text);
+  if (text.trim().length >= 20) return extractFromText(text, null, ai);
 
-  // Scanned PDF (no text layer): let the model read the document visually.
+  // Scanned PDF (no text layer): only the model can read it visually.
   if (kind === "pdf") {
-    if (!isAiConfigured()) return { ok: false, reason: "ocr_requires_ai" };
+    if (!ai) return { ok: false, reason: "ocr_requires_ai" };
     try {
-      const ai = await runAi(null, [{ kind: "pdf", base64: Buffer.from(bytes).toString("base64") }]);
-      const fields = mergeFields(null, ai, null);
-      return { ok: true, fields, usedAi: true, partial: isPartial(fields) };
+      const out = await runAi(ai, null, [{ kind: "pdf", base64: Buffer.from(bytes).toString("base64") }]);
+      const fields = mergeFields(null, out, null);
+      return { ok: true, fields, method: "ai", partial: isPartial(fields) };
     } catch (err) {
       return aiFailure(err);
     }

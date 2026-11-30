@@ -301,14 +301,14 @@ isOneToOne: false
                   ]
                 },"user_settings": {
                   Row: {
-                    "created_at": string,"email_notifications": boolean,"followup_auto_create": boolean,"followup_intervals": (number)[],"interview_reminder_hours": number,"locale": string,"notify_custom": boolean,"notify_followups": boolean,"notify_interviews": boolean,"notify_overdue_tasks": boolean,"timezone": string,"updated_at": string,"user_id": string
+                    "ai_enabled": boolean,"ai_model_tier": string,"created_at": string,"email_notifications": boolean,"followup_auto_create": boolean,"followup_intervals": (number)[],"interview_reminder_hours": number,"locale": string,"notify_custom": boolean,"notify_followups": boolean,"notify_interviews": boolean,"notify_overdue_tasks": boolean,"timezone": string,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"email_notifications"?: boolean,"followup_auto_create"?: boolean,"followup_intervals"?: (number)[],"interview_reminder_hours"?: number,"locale"?: string,"notify_custom"?: boolean,"notify_followups"?: boolean,"notify_interviews"?: boolean,"notify_overdue_tasks"?: boolean,"timezone"?: string,"updated_at"?: string,"user_id": string
+                    "ai_enabled"?: boolean,"ai_model_tier"?: string,"created_at"?: string,"email_notifications"?: boolean,"followup_auto_create"?: boolean,"followup_intervals"?: (number)[],"interview_reminder_hours"?: number,"locale"?: string,"notify_custom"?: boolean,"notify_followups"?: boolean,"notify_interviews"?: boolean,"notify_overdue_tasks"?: boolean,"timezone"?: string,"updated_at"?: string,"user_id": string
                   }
                   Update: {
-                    "created_at"?: string,"email_notifications"?: boolean,"followup_auto_create"?: boolean,"followup_intervals"?: (number)[],"interview_reminder_hours"?: number,"locale"?: string,"notify_custom"?: boolean,"notify_followups"?: boolean,"notify_interviews"?: boolean,"notify_overdue_tasks"?: boolean,"timezone"?: string,"updated_at"?: string,"user_id"?: string
+                    "ai_enabled"?: boolean,"ai_model_tier"?: string,"created_at"?: string,"email_notifications"?: boolean,"followup_auto_create"?: boolean,"followup_intervals"?: (number)[],"interview_reminder_hours"?: number,"locale"?: string,"notify_custom"?: boolean,"notify_followups"?: boolean,"notify_interviews"?: boolean,"notify_overdue_tasks"?: boolean,"timezone"?: string,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     
