@@ -43,7 +43,10 @@ export function getServerEnv(): ServerEnv {
   const clean = (v: string | undefined) => (v && v.trim() !== "" ? v : undefined);
   return serverSchema.parse({
     SUPABASE_SERVICE_ROLE_KEY: clean(process.env.SUPABASE_SERVICE_ROLE_KEY),
-    APP_URL: clean(process.env.APP_URL),
+    // On Vercel, fall back to the production domain Vercel provides automatically.
+    APP_URL:
+      clean(process.env.APP_URL) ??
+      (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : undefined),
     ALLOWED_EMAILS: clean(process.env.ALLOWED_EMAILS),
     SIGNUP_ENABLED: clean(process.env.SIGNUP_ENABLED),
     AI_ALLOWED_EMAILS: clean(process.env.AI_ALLOWED_EMAILS),
