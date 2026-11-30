@@ -10,6 +10,26 @@
 
 > המערכת מיועדת למשתמש יחיד. היא לעולם אינה שולחת מועמדויות או הודעות לגורמים חיצוניים בעצמה. כל טיוטה שנוצרת ב-AI מוצגת לעריכה ולאישור שלך.
 
+## צילומי מסך
+
+| לוח בקרה (עברית) | לוח בקרה (אנגלית) |
+| --- | --- |
+| ![לוח בקרה בעברית](docs/screenshots/dashboard-he.png) | ![לוח בקרה באנגלית](docs/screenshots/dashboard-en.png) |
+| **משרות — טבלה** | **משרות — קנבן** |
+| ![טבלת משרות](docs/screenshots/jobs-table-he.png) | ![לוח קנבן](docs/screenshots/kanban-he.png) |
+| **ניתוח נתונים** | **היסטוריית סטטוסים של מועמדות** |
+| ![ניתוח נתונים](docs/screenshots/analytics-he.png) | ![היסטוריית סטטוסים](docs/screenshots/job-history-he.png) |
+| **ציר זמן של ראיונות** | **הוספת משרה מקישור (AI לבחירה)** |
+| ![ראיונות](docs/screenshots/interviews-he.png) | ![הוספת משרה](docs/screenshots/add-job-he.png) |
+
+<p align="center">
+  <img src="docs/screenshots/mobile-dashboard-he.png" alt="לוח בקרה במובייל" width="260" />
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/mobile-jobs-he.png" alt="רשימת משרות במובייל" width="260" />
+</p>
+
+<sub>הצילומים נלקחו מחשבון הדגמה עם נתונים בדויים (`npm run demo:seed` ואז `npm run screenshots`). כל החברות והאנשים בדויים.</sub>
+
 ## טכנולוגיות
 
 Next.js 16 · React 19 · TypeScript · Tailwind CSS v4 · shadcn/ui · Supabase (PostgreSQL, Auth, Storage) · Anthropic Claude (דרך שכבת הפשטה) · Resend · Vitest · Testing Library · Playwright

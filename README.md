@@ -10,6 +10,26 @@ A private, full-stack job-search tracker: jobs and applications, CV versions, co
 
 ![Next.js](https://img.shields.io/badge/Next.js-16-black) ![React](https://img.shields.io/badge/React-19-61dafb) ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6) ![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20RLS-3ecf8e) ![Tests](https://img.shields.io/badge/tests-unit%20%7C%20DB%20%7C%20E2E-brightgreen)
 
+## Screenshots
+
+| Dashboard (Hebrew, RTL) | Dashboard (English, LTR) |
+| --- | --- |
+| ![Dashboard in Hebrew](docs/screenshots/dashboard-he.png) | ![Dashboard in English](docs/screenshots/dashboard-en.png) |
+| **Jobs — table view** | **Jobs — kanban view** |
+| ![Jobs table](docs/screenshots/jobs-table-he.png) | ![Kanban board](docs/screenshots/kanban-he.png) |
+| **Analytics** | **Status history of an application** |
+| ![Analytics](docs/screenshots/analytics-he.png) | ![Status history](docs/screenshots/job-history-he.png) |
+| **Interviews timeline** | **Add a job from a link (optional AI)** |
+| ![Interviews](docs/screenshots/interviews-he.png) | ![Add job](docs/screenshots/add-job-he.png) |
+
+<p align="center">
+  <img src="docs/screenshots/mobile-dashboard-he.png" alt="Mobile dashboard" width="260" />
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/mobile-jobs-he.png" alt="Mobile jobs list" width="260" />
+</p>
+
+<sub>Screenshots use a fictional demo account (`npm run demo:seed` → `npm run screenshots`); all companies and people are invented.</sub>
+
 ---
 
 ## Features
