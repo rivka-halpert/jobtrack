@@ -27,7 +27,11 @@ const serverSchema = z.object({
   AI_PROVIDER: z.enum(["anthropic", "mock", "none"]).default("anthropic"),
   AI_MODEL: z.string().min(1).default("claude-opus-5-5"),
   ANTHROPIC_API_KEY: z.string().min(1).optional(),
-  EMAIL_PROVIDER: z.enum(["resend", "console", "none"]).default("resend"),
+  EMAIL_PROVIDER: z.enum(["resend", "smtp", "console", "none"]).default("resend"),
+  SMTP_HOST: z.string().min(1).default("smtp.gmail.com"),
+  SMTP_PORT: z.coerce.number().int().default(465),
+  SMTP_USER: z.string().min(1).optional(),
+  SMTP_PASSWORD: z.string().min(1).optional(),
   RESEND_API_KEY: z.string().min(1).optional(),
   EMAIL_FROM: z.string().min(3).default("JobTrack <onboarding@resend.dev>"),
 });
@@ -48,6 +52,10 @@ export function getServerEnv(): ServerEnv {
     AI_MODEL: clean(process.env.AI_MODEL),
     ANTHROPIC_API_KEY: clean(process.env.ANTHROPIC_API_KEY),
     EMAIL_PROVIDER: clean(process.env.EMAIL_PROVIDER),
+    SMTP_HOST: clean(process.env.SMTP_HOST),
+    SMTP_PORT: clean(process.env.SMTP_PORT),
+    SMTP_USER: clean(process.env.SMTP_USER),
+    SMTP_PASSWORD: clean(process.env.SMTP_PASSWORD),
     RESEND_API_KEY: clean(process.env.RESEND_API_KEY),
     EMAIL_FROM: clean(process.env.EMAIL_FROM),
   });

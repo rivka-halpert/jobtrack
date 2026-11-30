@@ -71,7 +71,9 @@ npm run dev
 1. יוצרים פרויקט ב-Supabase, ומריצים `npx supabase link --project-ref <ref>` ואחריו `npx supabase db push`.
 2. ב-Supabase → Authentication:
    - **משתמש יחיד:** מבטלים את "Allow new users to sign up".
-   - **הרשמה פתוחה:** משאירים את ההרשמה מופעלת ואת "Confirm email" מופעל, ומגדירים `SIGNUP_ENABLED=true` ו-`AI_ALLOWED_EMAILS=<הכתובת שלך>` ב-Vercel. כדאי גם להגדיר SMTP משלך (למשל דרך Resend) ב-Authentication → SMTP Settings, כי שירות המייל המובנה של Supabase מוגבל למספר קטן של מיילים בשעה.
+   - **הרשמה פתוחה:** משאירים את ההרשמה מופעלת ואת "Confirm email" מופעל, ומגדירים `SIGNUP_ENABLED=true` ו-`AI_ALLOWED_EMAILS=<הכתובת שלך>` ב-Vercel.
+   - **שליחת מיילי אימות אמיתיים:** שירות המייל המובנה של Supabase מוגבל למספר קטן מאוד של מיילים בשעה, ולכן מגדירים SMTP ב-Authentication → Emails → SMTP Settings. עם חשבון Gmail ייעודי: Host `smtp.gmail.com`, Port `465`, Username = כתובת ה-Gmail, Password = סיסמת האפליקציה, Sender email = אותה כתובת Gmail, Sender name = `JobTrack`. בענן מגדירים את אותם פרטים גם ב-Vercel (`EMAIL_PROVIDER=smtp`, `SMTP_USER`, `SMTP_PASSWORD`), כדי שגם התזכורות יישלחו דרך אותו חשבון.
+   - **בפיתוח מקומי** מיילי האימות לא יוצאים לאינטרנט, אלא נלכדים בתיבה המקומית http://127.0.0.1:54324 (Mailpit). זה מכוון: הבדיקות האוטומטיות נרשמות עם כתובות פיקטיביות וקוראות משם את קישור האימות.
    - ב-**Email Templates** מדביקים את התוכן של `supabase/templates/confirmation.html` (Confirm signup) ושל `recovery.html` (Reset password).
    - מגדירים Site URL לכתובת הייצור, ומוסיפים את `https://<domain>/auth/callback` ואת `https://<domain>/auth/confirm` ל-Redirect URLs.
 3. יוצרים את המשתמש: `npm run user:create` עם משתני הסביבה של הענן, או דרך לוח הבקרה של Supabase.
