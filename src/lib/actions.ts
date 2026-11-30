@@ -18,6 +18,8 @@ export type ActionResult<T = undefined> =
       error: ActionErrorCode;
       /** field name -> list of message keys (from dictionary.validation) */
       fieldErrors?: Record<string, string[]>;
+      /** Extra machine-readable context (e.g. duplicate matches). Never secrets. */
+      details?: unknown;
     };
 
 export function ok(): ActionResult<undefined>;
@@ -26,8 +28,8 @@ export function ok<T>(data?: T): ActionResult<T | undefined> {
   return { ok: true, data };
 }
 
-export function fail(error: ActionErrorCode, fieldErrors?: Record<string, string[]>) {
-  return { ok: false as const, error, fieldErrors };
+export function fail(error: ActionErrorCode, fieldErrors?: Record<string, string[]>, details?: unknown) {
+  return { ok: false as const, error, fieldErrors, details };
 }
 
 export function validationFail(err: z.ZodError) {
