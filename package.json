@@ -22,9 +22,7 @@
     "check": "npm run typecheck && npm run lint && npm test",
     "email:test": "node --env-file=.env.local scripts/send-test-email.mjs",
     "demo:seed": "node --env-file=.env.local scripts/seed-demo.mjs",
-    "screenshots": "node --env-file=.env.local scripts/capture-screenshots.mjs",
-    "backup": "node --env-file=.env.local scripts/backup.mjs",
-    "restore": "node --env-file=.env.local scripts/restore-backup.mjs"
+    "screenshots": "node --env-file=.env.local scripts/capture-screenshots.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",

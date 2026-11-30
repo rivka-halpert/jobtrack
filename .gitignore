@@ -53,5 +53,3 @@ supabase/.branches/
 # never commit private documents
 *.private.pdf
 /uploads/
-# admin backups contain all users' personal data — never commit
-/backups/
