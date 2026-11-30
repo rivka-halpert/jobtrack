@@ -2,6 +2,10 @@
 
 **English** | [עברית](README.he.md)
 
+### 🔗 Live demo: **[jobtrack-taupe-eta.vercel.app](https://jobtrack-taupe-eta.vercel.app)**
+
+Sign up with your email (a confirmation link is sent), then try it in Hebrew or English. Each account is private. AI features are limited to the owner's account; everything else is available to all users.
+
 A private, full-stack job-search tracker: jobs and applications, CV versions, companies and contacts, interviews, automatic follow-up reminders, AI-assisted job extraction, and analytics. Fully bilingual: **Hebrew (right-to-left)** and **English (left-to-right)**.
 
 ![Next.js](https://img.shields.io/badge/Next.js-16-black) ![React](https://img.shields.io/badge/React-19-61dafb) ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6) ![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20RLS-3ecf8e) ![Tests](https://img.shields.io/badge/tests-unit%20%7C%20DB%20%7C%20E2E-brightgreen)
