@@ -80,7 +80,10 @@ const companyDefs = [
   { key: "tamar", name: "תמר מדיה", industry: "מדיה", website: "https://tamar-media.example" },
 ];
 const companies = must(
-  await db.from("companies").insert(companyDefs.map(({ key: _k, ...c }) => ({ ...c, user_id: uid }))).select("id, name"),
+  await db
+    .from("companies")
+    .insert(companyDefs.map((c) => ({ name: c.name, industry: c.industry, website: c.website, user_id: uid })))
+    .select("id, name"),
   "companies",
 );
 const cid = Object.fromEntries(companyDefs.map((c) => [c.key, companies.find((x) => x.name === c.name).id]));
