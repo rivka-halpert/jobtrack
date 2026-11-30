@@ -13,5 +13,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const next = typeof sp.next === "string" ? sp.next : undefined;
   const notAllowed = sp.error === "not_allowed";
   const linkInvalid = sp.error === "link_invalid";
-  return <LoginForm next={next} notAllowed={notAllowed} linkInvalid={linkInvalid} signupEnabled={getServerEnv().SIGNUP_ENABLED} />;
+  const serviceUnavailable = sp.error === "service_unavailable";
+  return <LoginForm next={next} notAllowed={notAllowed} linkInvalid={linkInvalid}
+      serviceUnavailable={serviceUnavailable} signupEnabled={getServerEnv().SIGNUP_ENABLED} />;
 }

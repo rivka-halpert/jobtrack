@@ -22,6 +22,10 @@ export async function GET(request: NextRequest) {
     const { error } = await supabase.auth.verifyOtp({ type, token_hash: tokenHash });
     if (!error) return NextResponse.redirect(new URL(next, origin));
     logger.warn("auth.confirm_failed", { status: error.status, code: error.code });
+    // Network failure / outage: the token was not consumed, so the same link can be retried.
+    if (!error.status || error.status >= 500) {
+      return NextResponse.redirect(new URL("/login?error=service_unavailable", origin));
+    }
   }
   const target = type === "recovery" ? "/forgot-password?error=link_invalid" : "/login?error=link_invalid";
   return NextResponse.redirect(new URL(target, origin));

@@ -139,6 +139,7 @@ const en: Dictionary = {
     haveAccount: "Already have an account? Sign in",
     checkEmail: "Almost done! We sent a confirmation link to your email. Click it to activate your account.",
     signupDisabled: "Sign-up is currently closed.",
+    serviceUnavailable: "The authentication service did not respond. Your link is still valid — please click it again in a moment.",
     emailNotConfirmed: "Please confirm your email address before signing in. Check your inbox.",
   },
   status: {

@@ -16,11 +16,13 @@ export function LoginForm({
   next,
   notAllowed,
   linkInvalid,
+  serviceUnavailable,
   signupEnabled,
 }: {
   next?: string;
   notAllowed?: boolean;
   linkInvalid?: boolean;
+  serviceUnavailable?: boolean;
   signupEnabled?: boolean;
 }) {
   const { t } = useI18n();
@@ -33,7 +35,9 @@ export function LoginForm({
         ? t.auth.notAllowed
         : linkInvalid
           ? t.auth.linkInvalid
-          : null;
+          : serviceUnavailable
+            ? t.auth.serviceUnavailable
+            : null;
 
   return (
     <Card>
