@@ -21,15 +21,17 @@ export function StatTile({
         <p className="text-sm text-muted-foreground">{label}</p>
         {Icon ? <Icon className="size-4 text-muted-foreground" aria-hidden /> : null}
       </div>
-      <p className="text-3xl font-semibold tracking-tight tabular-nums">{value}</p>
+      <p data-stat-value className="text-3xl font-semibold tracking-tight tabular-nums">{value}</p>
     </>
   );
   const cls = cn("grid gap-2 rounded-xl border bg-card p-4 transition-shadow", href && "hover:shadow-md focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50", className);
   return href ? (
-    <Link href={href} className={cls}>
+    <Link href={href} className={cls} data-stat={label}>
       {body}
     </Link>
   ) : (
-    <div className={cls}>{body}</div>
+    <div className={cls} data-stat={label}>
+      {body}
+    </div>
   );
 }

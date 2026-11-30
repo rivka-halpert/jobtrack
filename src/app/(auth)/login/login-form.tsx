@@ -1,5 +1,6 @@
 "use client";
 
+import { ActionForm } from "@/components/forms/action-form";
 import Link from "next/link";
 import { useActionState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -13,7 +14,7 @@ import { loginAction } from "../actions";
 
 export function LoginForm({ next, notAllowed }: { next?: string; notAllowed?: boolean }) {
   const { t } = useI18n();
-  const [state, formAction] = useActionState(loginAction, null);
+  const [state, formAction, isPending] = useActionState(loginAction, null);
   const errors = state && !state.ok ? state.fieldErrors : undefined;
   const message =
     state && !state.ok
@@ -31,7 +32,7 @@ export function LoginForm({ next, notAllowed }: { next?: string; notAllowed?: bo
         <CardDescription>{t.auth.loginSubtitle}</CardDescription>
       </CardHeader>
       <CardContent>
-        <form action={formAction} className="grid gap-4" noValidate>
+        <ActionForm action={formAction} pending={isPending} className="grid gap-4" noValidate>
           <FormAlert message={message} />
           <input type="hidden" name="next" value={next ?? ""} />
           <Field label={t.auth.email} name="email" errors={errors} required>
@@ -49,7 +50,7 @@ export function LoginForm({ next, notAllowed }: { next?: string; notAllowed?: bo
           >
             {t.auth.forgotLink}
           </Link>
-        </form>
+        </ActionForm>
       </CardContent>
     </Card>
   );

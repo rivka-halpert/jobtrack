@@ -29,7 +29,12 @@ export async function loginAction(_prev: unknown, formData: FormData): Promise<A
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signInWithPassword({ email, password });
   if (error || !data.user) {
-    if (error && error.status !== 400) logger.warn("auth.login_failed", { status: error.status });
+    // Only a real credentials rejection is reported as such; outages/rate limits get their own message.
+    if (error?.status === 429) return fail("rate_limited");
+    if (error && (error.status === undefined || error.status >= 500)) {
+      logger.warn("auth.login_unavailable", { status: error.status });
+      return fail("unknown");
+    }
     return fail("invalid_credentials");
   }
 

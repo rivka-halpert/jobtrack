@@ -1,5 +1,6 @@
 "use client";
 
+import { ActionForm } from "@/components/forms/action-form";
 import Link from "next/link";
 import { useActionState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -13,7 +14,7 @@ import { updatePasswordAction } from "../actions";
 
 export default function ResetPasswordPage() {
   const { t } = useI18n();
-  const [state, formAction] = useActionState(updatePasswordAction, null);
+  const [state, formAction, isPending] = useActionState(updatePasswordAction, null);
   const errors = state && !state.ok ? state.fieldErrors : undefined;
   const done = state?.ok === true;
   const error =
@@ -41,7 +42,7 @@ export default function ResetPasswordPage() {
             </Link>
           </div>
         ) : (
-          <form action={formAction} className="grid gap-4" noValidate>
+          <ActionForm action={formAction} pending={isPending} className="grid gap-4" noValidate>
             <FormAlert message={error} />
             <Field label={t.auth.newPassword} name="password" errors={errors} required>
               {(p) => <Input {...p} type="password" autoComplete="new-password" className="h-10" />}
@@ -52,7 +53,7 @@ export default function ResetPasswordPage() {
             <SubmitButton className="h-10 w-full" pendingLabel={t.common.saving}>
               {t.auth.updatePassword}
             </SubmitButton>
-          </form>
+          </ActionForm>
         )}
       </CardContent>
     </Card>

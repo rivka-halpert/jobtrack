@@ -1,5 +1,6 @@
 "use client";
 
+import { ActionForm } from "@/components/forms/action-form";
 import Link from "next/link";
 import { useActionState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -15,7 +16,7 @@ import { requestPasswordResetAction } from "../actions";
 export default function ForgotPasswordPage() {
   const { t } = useI18n();
   const params = useSearchParams();
-  const [state, formAction] = useActionState(requestPasswordResetAction, null);
+  const [state, formAction, isPending] = useActionState(requestPasswordResetAction, null);
   const errors = state && !state.ok ? state.fieldErrors : undefined;
   const sent = state?.ok === true;
   const error =
@@ -42,7 +43,7 @@ export default function ForgotPasswordPage() {
             </Link>
           </div>
         ) : (
-          <form action={formAction} className="grid gap-4" noValidate>
+          <ActionForm action={formAction} pending={isPending} className="grid gap-4" noValidate>
             <FormAlert message={error} />
             <Field label={t.auth.email} name="email" errors={errors} required>
               {(p) => <Input {...p} type="email" autoComplete="email" className="h-10" />}
@@ -53,7 +54,7 @@ export default function ForgotPasswordPage() {
             <Link href="/login" className="justify-self-center text-sm text-primary hover:underline">
               {t.auth.backToLogin}
             </Link>
-          </form>
+          </ActionForm>
         )}
       </CardContent>
     </Card>

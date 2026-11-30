@@ -1,5 +1,6 @@
 "use client";
 
+import { ActionForm } from "@/components/forms/action-form";
 import { useActionState, useEffect, useRef } from "react";
 import { SparklesIcon } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
@@ -22,8 +23,8 @@ export interface ExtractionOutcome {
 
 export function ImportPanel({ mode, onExtracted }: { mode: "url" | "file"; onExtracted: (o: ExtractionOutcome) => void }) {
   const { t } = useI18n();
-  const [state, action] = useActionState(extractJobAction, null);
-  const [textState, textAction] = useActionState(extractJobAction, null);
+  const [state, action, isPending] = useActionState(extractJobAction, null);
+  const [textState, textAction, isTextPending] = useActionState(extractJobAction, null);
   const handled = useRef<unknown>(null);
 
   useEffect(() => {
@@ -40,7 +41,7 @@ export function ImportPanel({ mode, onExtracted }: { mode: "url" | "file"; onExt
   return (
     <Card>
       <CardContent className="grid gap-5">
-        <form action={action} className="grid gap-3">
+        <ActionForm action={action} pending={isPending} className="grid gap-3">
           <input type="hidden" name="mode" value={mode} />
           {mode === "url" ? (
             <div className="grid gap-1.5">
@@ -61,12 +62,12 @@ export function ImportPanel({ mode, onExtracted }: { mode: "url" | "file"; onExt
             <SparklesIcon aria-hidden />
             {t.importJob.extract}
           </SubmitButton>
-        </form>
+        </ActionForm>
 
         {mode === "url" ? (
           <details className="group rounded-lg border p-3">
             <summary className="cursor-pointer text-sm font-medium">{t.importJob.pasteText}</summary>
-            <form action={textAction} className="mt-3 grid gap-3">
+            <ActionForm action={textAction} pending={isTextPending} className="mt-3 grid gap-3">
               <input type="hidden" name="mode" value="text" />
               <Textarea name="text" rows={8} required dir="auto" aria-label={t.importJob.pasteText} placeholder={t.importJob.pasteTextPlaceholder} />
               <FormAlert message={message(textState)} />
@@ -74,7 +75,7 @@ export function ImportPanel({ mode, onExtracted }: { mode: "url" | "file"; onExt
                 <SparklesIcon aria-hidden />
                 {t.importJob.extractFromText}
               </SubmitButton>
-            </form>
+            </ActionForm>
           </details>
         ) : null}
       </CardContent>

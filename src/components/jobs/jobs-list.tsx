@@ -6,9 +6,9 @@ import { Card } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { StatusBadge } from "@/components/jobs/status-badge";
 import { useI18n } from "@/lib/i18n/client";
-import { formatDate, formatMoney } from "@/lib/i18n/format";
+import { formatDate } from "@/lib/i18n/format";
+import { salaryLabel } from "@/lib/jobs/salary";
 import type { JobStatus } from "@/lib/domain/status";
-import type { Locale } from "@/lib/i18n/config";
 
 export interface JobRowView {
   id: string;
@@ -23,14 +23,6 @@ export interface JobRowView {
   salary_max: number | null;
   salary_currency: string;
   company: { id: string; name: string };
-}
-
-export function salaryLabel(j: Pick<JobRowView, "salary_min" | "salary_max" | "salary_currency">, locale: Locale) {
-  if (j.salary_min === null && j.salary_max === null) return null;
-  if (j.salary_min !== null && j.salary_max !== null && j.salary_min !== j.salary_max) {
-    return `${formatMoney(j.salary_min, j.salary_currency, locale)}–${formatMoney(j.salary_max, j.salary_currency, locale)}`;
-  }
-  return formatMoney(j.salary_min ?? j.salary_max, j.salary_currency, locale);
 }
 
 export function JobsTable({ jobs }: { jobs: JobRowView[] }) {

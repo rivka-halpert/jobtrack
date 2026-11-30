@@ -13,7 +13,7 @@ import { JobCvSection } from "@/components/jobs/job-cv-section";
 import { JobContacts } from "@/components/jobs/job-contacts";
 import { JobInterviews } from "@/components/interviews/job-interviews";
 import { JobFollowups } from "@/components/followups/job-followups";
-import { salaryLabel } from "@/components/jobs/jobs-list";
+import { salaryLabel } from "@/lib/jobs/salary";
 import { Ltr } from "@/components/ltr";
 import { getI18n } from "@/lib/i18n/server";
 import { formatDate } from "@/lib/i18n/format";

@@ -14,6 +14,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { ActionForm } from "@/components/forms/action-form";
 import { FormAlert } from "@/components/forms/form-alert";
 import { SubmitButton } from "@/components/forms/submit-button";
 import { useI18n } from "@/lib/i18n/client";
@@ -50,7 +51,7 @@ export function FormDialog<T>({
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [formKey, setFormKey] = useState(0);
-  const [state, formAction] = useActionState(async (prev: ActionResult<T> | null, fd: FormData) => {
+  const [state, formAction, isPending] = useActionState(async (prev: ActionResult<T> | null, fd: FormData) => {
     const res = await action(prev, fd);
     if (res.ok) {
       toast.success(successMessage ?? t.common.savedToast);
@@ -74,14 +75,14 @@ export function FormDialog<T>({
           <DialogTitle>{title}</DialogTitle>
           {description ? <DialogDescription>{description}</DialogDescription> : null}
         </DialogHeader>
-        <form key={formKey} action={formAction} className="grid gap-4" noValidate>
+        <ActionForm key={formKey} action={formAction} pending={isPending} className="grid gap-4" noValidate>
           <FormAlert message={formError ?? (errors ? t.common.errorValidation : null)} />
           {children(errors)}
           <DialogFooter>
             <DialogClose render={<Button type="button" variant="outline" />}>{t.common.cancel}</DialogClose>
             <SubmitButton pendingLabel={t.common.saving}>{submitLabel ?? t.common.save}</SubmitButton>
           </DialogFooter>
-        </form>
+        </ActionForm>
       </DialogContent>
     </Dialog>
   );

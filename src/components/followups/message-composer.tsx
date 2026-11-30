@@ -1,5 +1,6 @@
 "use client";
 
+import { ActionForm } from "@/components/forms/action-form";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { CopyIcon, MailIcon, MessageSquareTextIcon, SparklesIcon } from "lucide-react";
@@ -32,7 +33,7 @@ export function MessageComposer({
   const { t, locale } = useI18n();
   const m = t.message;
   const [open, setOpen] = useState(false);
-  const [state, action] = useActionState(generateFollowUpAction, null);
+  const [state, action, isPending] = useActionState(generateFollowUpAction, null);
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
   const [email, setEmail] = useState<string | null>(null);
@@ -76,7 +77,7 @@ export function MessageComposer({
           <DialogTitle>{m.title}</DialogTitle>
           <DialogDescription>{m.subtitle}</DialogDescription>
         </DialogHeader>
-        <form action={action} className="grid gap-3 sm:grid-cols-2">
+        <ActionForm action={action} pending={isPending} className="grid gap-3 sm:grid-cols-2">
           <input type="hidden" name="job_id" value={jobId} />
           <div className="grid gap-1.5">
             <Label htmlFor="msg-lang">{m.language}</Label>
@@ -116,7 +117,7 @@ export function MessageComposer({
             <SparklesIcon aria-hidden />
             {body ? m.regenerate : m.generate}
           </SubmitButton>
-        </form>
+        </ActionForm>
 
         {body ? (
           <div className="grid gap-3 border-t pt-4">

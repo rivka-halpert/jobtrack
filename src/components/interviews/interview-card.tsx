@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { ConfirmDelete } from "@/components/confirm-delete";
 import { FileButton } from "@/components/file-button";
+import { ActionForm } from "@/components/forms/action-form";
 import { SubmitButton } from "@/components/forms/submit-button";
 import { useI18n } from "@/lib/i18n/client";
 import { translateActionError, translateFieldError } from "@/lib/i18n/errors";
@@ -193,11 +194,11 @@ function QuestionForm({
   onDone: () => void;
 }) {
   const { t } = useI18n();
-  const [state, action] = useActionState(saveQuestionAction, null);
+  const [state, action, isPending] = useActionState(saveQuestionAction, null);
   useResultToast(state, onDone);
   const err = state && !state.ok ? state.fieldErrors?.question?.[0] : undefined;
   return (
-    <form action={action} className="grid gap-2 rounded-lg border border-dashed p-3">
+    <ActionForm action={action} pending={isPending} className="grid gap-2 rounded-lg border border-dashed p-3">
       <input type="hidden" name="interview_id" value={interviewId} />
       {q ? <input type="hidden" name="id" value={q.id} /> : null}
       <Input name="question" aria-label={t.interviews.question} placeholder={t.interviews.question} defaultValue={q?.question} dir="auto" aria-invalid={err ? true : undefined} autoFocus />
@@ -211,7 +212,7 @@ function QuestionForm({
           {t.common.save}
         </SubmitButton>
       </div>
-    </form>
+    </ActionForm>
   );
 }
 
@@ -225,7 +226,7 @@ function Documents({
   locale: "he" | "en";
 }) {
   const { t } = useI18n();
-  const [state, action] = useActionState(uploadInterviewDocAction, null);
+  const [state, action, isPending] = useActionState(uploadInterviewDocAction, null);
   const formRef = useRef<HTMLFormElement>(null);
   useResultToast(state, () => formRef.current?.reset());
   const fileErr = state && !state.ok ? state.fieldErrors?.file?.[0] : undefined;
@@ -247,7 +248,7 @@ function Documents({
           </li>
         ))}
       </ul>
-      <form ref={formRef} action={action} className="flex flex-col gap-2 sm:flex-row sm:items-center">
+      <ActionForm ref={formRef} action={action} pending={isPending} className="flex flex-col gap-2 sm:flex-row sm:items-center">
         <input type="hidden" name="interview_id" value={interviewId} />
         <Input
           type="file"
@@ -262,7 +263,7 @@ function Documents({
           <UploadIcon aria-hidden />
           {t.interviews.uploadDocument}
         </SubmitButton>
-      </form>
+      </ActionForm>
       {fileErr ? <p className="text-xs text-destructive">{translateFieldError(t, fileErr)}</p> : null}
     </section>
   );

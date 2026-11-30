@@ -3,6 +3,7 @@
 import { useFormStatus } from "react-dom";
 import { Loader2Icon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useActionFormPending } from "./action-form";
 import type { ComponentProps } from "react";
 
 interface SubmitButtonProps extends ComponentProps<typeof Button> {
@@ -10,7 +11,9 @@ interface SubmitButtonProps extends ComponentProps<typeof Button> {
 }
 
 export function SubmitButton({ children, pendingLabel, disabled, ...props }: SubmitButtonProps) {
-  const { pending } = useFormStatus();
+  const status = useFormStatus();
+  const formPending = useActionFormPending();
+  const pending = formPending ?? status.pending;
   return (
     <Button type="submit" disabled={pending || disabled} aria-busy={pending || undefined} {...props}>
       {pending ? <Loader2Icon className="animate-spin" aria-hidden /> : null}

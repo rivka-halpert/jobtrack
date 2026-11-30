@@ -1,5 +1,6 @@
 "use client";
 
+import { ActionForm } from "@/components/forms/action-form";
 import { useActionState, useEffect, useRef } from "react";
 import { toast } from "sonner";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -36,7 +37,7 @@ function Toggle({ name, label, defaultChecked }: { name: string; label: string; 
 export function SettingsForm({ values }: { values: SettingsValues }) {
   const { t } = useI18n();
   const s = t.settings;
-  const [state, action] = useActionState(saveSettingsAction, null);
+  const [state, action, isPending] = useActionState(saveSettingsAction, null);
   const handled = useRef<unknown>(null);
   useEffect(() => {
     if (!state || handled.current === state) return;
@@ -46,7 +47,7 @@ export function SettingsForm({ values }: { values: SettingsValues }) {
   const errors = state && !state.ok ? state.fieldErrors : undefined;
 
   return (
-    <form action={action} className="grid gap-4" noValidate>
+    <ActionForm action={action} pending={isPending} className="grid gap-4" noValidate>
       <FormAlert message={state && !state.ok ? translateActionError(t, state.error) : null} />
       <Card>
         <CardHeader>
@@ -90,6 +91,6 @@ export function SettingsForm({ values }: { values: SettingsValues }) {
       <div className="flex justify-end">
         <SubmitButton pendingLabel={t.common.saving}>{t.common.save}</SubmitButton>
       </div>
-    </form>
+    </ActionForm>
   );
 }

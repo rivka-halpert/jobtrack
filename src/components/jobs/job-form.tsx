@@ -1,5 +1,6 @@
 "use client";
 
+import { ActionForm } from "@/components/forms/action-form";
 import Link from "next/link";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -67,7 +68,7 @@ export function JobForm({ initial, companies, contacts, cvs, banner }: JobFormPr
   const router = useRouter();
   const f = t.jobs.fields;
   const editing = Boolean(initial?.id);
-  const [state, formAction] = useActionState(saveJobAction, null);
+  const [state, formAction, isPending] = useActionState(saveJobAction, null);
   const formRef = useRef<HTMLFormElement>(null);
   const ignoreRef = useRef<HTMLInputElement>(null);
   const handled = useRef<unknown>(null);
@@ -100,7 +101,7 @@ export function JobForm({ initial, companies, contacts, cvs, banner }: JobFormPr
   const defaultCv = cvs.find((c) => c.is_default)?.id ?? "";
 
   return (
-    <form ref={formRef} action={formAction} className="grid gap-6" noValidate>
+    <ActionForm ref={formRef} action={formAction} pending={isPending} className="grid gap-6" noValidate>
       {banner}
       {initial?.id ? <input type="hidden" name="id" value={initial.id} /> : null}
       <input ref={ignoreRef} type="hidden" name="ignore_duplicates" defaultValue="false" />
@@ -335,6 +336,6 @@ export function JobForm({ initial, companies, contacts, cvs, banner }: JobFormPr
           {t.common.save}
         </SubmitButton>
       </div>
-    </form>
+    </ActionForm>
   );
 }
