@@ -2,7 +2,7 @@
 
 **English** | [עברית](README.he.md)
 
-### 🔗 Live demo: **[jobtrack-taupe-eta.vercel.app](https://jobtrack-taupe-eta.vercel.app)**
+### 🔗 Live demo: **[jobtrack-taupe-eta.vercel.app](https://jobtrack-new.vercel.app)**
 
 Sign up with your email (a confirmation link is sent), then try it in Hebrew or English. Each account is private. AI features are limited to the owner's account; everything else is available to all users.
 
